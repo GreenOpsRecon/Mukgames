@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Overdrive</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(fonts/BarlowCondensed-Medium.ttf)}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-SemiBold.ttf)}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-display:swap;src:url(fonts/BarlowCondensed-BoldItalic.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1116;color:#fff;font:500 19px/1.4 'Barlow Condensed','Arial Narrow',sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#canvas{position:fixed;inset:0;display:block;outline:none}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,6vw) max(32px,8vh);background:linear-gradient(#0c111600 30%,#0c1116e6 72%),url(portada.jpg) 50% 45%/cover #0c1116;transition:opacity .5s}
+#cover.off{opacity:0;pointer-events:none}
+h1{font-size:clamp(64px,17vw,150px);font-style:italic;font-weight:700;line-height:.9;margin:0 0 10px}
+p{margin:0 0 18px;max-width:34em}
+#bar{height:6px;background:#ffffff33;border-radius:3px;max-width:520px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ff6b29}
+#note{margin:10px 0 0;min-height:1.4em}
+button{font:600 26px 'Barlow Condensed','Arial Narrow',sans-serif;color:#111;background:#ff6b29;border:0;border-radius:12px;padding:12px 44px;min-height:56px;max-width:520px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Juego Overdrive"></canvas>
+<div id="cover">
+<h1>Overdrive</h1>
+<p id="info">Distrito Marina de Sunbay. En el móvil se juega con los pulgares, en vertical u horizontal; en ordenador, con flechas, espacio, F y C.</p>
+<div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
+<button id="play" hidden>Jugar</button>
+<p id="note" aria-live="polite">Descargando el juego…</p>
+</div>
+<script src="motor.js"></script>
+<script>
+{
+// Los archivos grandes van en trozos (el alojamiento limita el tamaño por archivo); aquí se vuelven a unir.
+const PIECES = {"index.pck": [{"file": "index-pck-72596e88-0.bin", "size": 25165824}, {"file": "index-pck-72596e88-1.bin", "size": 25165824}, {"file": "index-pck-72596e88-2.bin", "size": 25165824}, {"file": "index-pck-72596e88-3.bin", "size": 13517888}], "index.side.wasm": [{"file": "index-wasm-d9da95bf-0.bin", "size": 25165824}, {"file": "index-wasm-d9da95bf-1.bin", "size": 10855324}], "index.wasm": [{"file": "index-wasm-96b133af-0.bin", "size": 1350802}], "liboverdrive.web.template_release.wasm32.nothreads.wasm": [{"file": "liboverdrive-wasm-c9c20bbc-0.bin", "size": 675916}]};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 89015360, "index.wasm": 1350802}, "focusCanvas": true, "gdextensionLibs": ["liboverdrive.web.template_release.wasm32.nothreads.wasm"], "godotPoolSize": 4};
+const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
+const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
+let got = 0;
+const fail = e => { console.error(e); $('note').textContent = 'No se ha podido arrancar: ' + (e && e.message || e); $('cover').classList.remove('off'); };
+async function piece(p, tries = 3) {
+	let mine = 0;
+	try {
+		const r = await realFetch(p.file);
+		if (!r.ok) throw new Error(p.file + ' (' + r.status + ')');
+		const chunks = [], reader = r.body.getReader();
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			chunks.push(value); mine += value.length; got += value.length;
+			$('bar').firstChild.style.width = 100 * got / total + '%';
+			$('note').textContent = 'Descargando ' + (got / 1e6).toFixed(0) + ' de ' + (total / 1e6).toFixed(0) + ' MB';
+		}
+		if (mine !== p.size) throw new Error(p.file + ' incompleto');
+		return new Blob(chunks);
+	} catch (e) {
+		got -= mine;
+		if (tries > 1) return piece(p, tries - 1);
+		throw e;
+	}
+}
+window.fetch = (what, opts) => {
+	const name = String(what && what.url || what).split('?')[0].split('/').pop();
+	if (!ready[name]) return realFetch(what, opts);
+	return ready[name].then(b => new Response(b, { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream', 'Content-Length': b.size } }));
+};
+for (const name in PIECES)
+	ready[name] = Promise.all(PIECES[name].map(p => piece(p))).then(b => new Blob(b, { type: name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' }));
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) fail('a este navegador le falta ' + missing.join(', '));
+else Promise.all(Object.values(ready)).then(() => {
+	$('bar').hidden = true; $('bar').style.display = 'none'; $('play').hidden = false; $('note').textContent = '';
+}).catch(fail);
+// Motor del coche en el hilo de audio del navegador. Si falla, el juego lo mezcla por su cuenta.
+function startAudio() {
+	try {
+		const ctx = new AudioContext({ latencyHint: 'interactive' });
+		ctx.resume();
+		document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
+		addEventListener('pointerdown', () => { if (ctx.state !== 'running' && !document.hidden) ctx.resume(); });
+		return ctx.audioWorklet.addModule('engine.worklet.js').then(() => {
+			const node = new AudioWorkletNode(ctx, 'overdrive-engine', { numberOfInputs: 0, outputChannelCount: [2] });
+			node.connect(ctx.destination);
+			node.onprocessorerror = () => console.error('motor de audio detenido');
+			window.OVERDRIVE_ENGINE = text => node.port.postMessage(text.split(',').map(Number));
+		}).catch(e => console.warn('motor en el hilo principal:', e && e.message));
+	} catch (e) { console.warn('motor en el hilo principal:', e.message); return Promise.resolve(); }
+}
+$('play').addEventListener('click', () => {
+	const audio = startAudio();
+	$('play').hidden = true; $('note').textContent = 'Preparando la ciudad. La primera vez puede tardar cerca de un minuto…';
+	const el = document.documentElement;
+	if (matchMedia('(pointer:coarse)').matches && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+	window.OVERDRIVE_READY = () => { $('cover').classList.add('off'); $('canvas').focus(); };
+	setTimeout(() => Promise.race([audio, new Promise(r => setTimeout(r, 3000))]).then(() => new Engine(CONFIG).startGame({ canvas: $('canvas'), onExit: () => {}, onPrintError: (...a) => { console.error(...a); } })).catch(fail), 60);
+});
+addEventListener('contextmenu', e => e.preventDefault());
+$('canvas').addEventListener('webglcontextlost', () => fail('el navegador se ha quedado sin memoria gráfica. Recarga la página'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+PROJECT OVERDRIVE
+Todas las marcas, coches, lugares y personajes son ficticios.
+
+Texturas, cielos, vegetación y mobiliario escaneados: Poly Haven (polyhaven.com), licencia CC0.
+Tipografía: Barlow Condensed, The Barlow Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt).
+Rótulos de los comercios: Bungee, Limelight, Lobster, Monoton, Pacifico y Righteous, SIL Open Font License 1.1.
+Motor: Godot Engine 4.8 y godot-cpp, licencia MIT. Física: Jolt Physics, licencia MIT.
+Ciudad, terreno, coches, sonido, física de conducción, tráfico y misiones: propios.
