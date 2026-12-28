@@ -12,7 +12,8 @@ const JUEGOS={
   alien:{src:'juegos/alien/index.html',claves:['xenoverse-']},
   vad:{src:'juegos/vad/index.html',claves:['villadorada','valm']},
   eclipse:{src:'juegos/eclipse/index.html',claves:['eclipse_profile','eclipse_ajustes']},
-  overdrive:{src:'juegos/overdrive/index.html',claves:['overdrive.save']}
+  overdrive:{src:'juegos/overdrive/index.html',claves:['overdrive.save']},
+  zombies:{src:'juegos/zombies/index.html',claves:['pixelzombies.']}
 };
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
 if(!g)location.replace('./');else{
