@@ -10,7 +10,8 @@ iframe{flex:1;border:0;width:100%}</style>
 const JUEGOS={
   greenops:{src:'greenops/juego.html',claves:['empire-city','gops-','ect-'],excluir:['gops-did','gops-pend','gops-acc']},
   alien:{src:'juegos/alien/index.html',claves:['xenoverse-']},
-  vad:{src:'juegos/vad/index.html',claves:['villadorada','valm']}
+  vad:{src:'juegos/vad/index.html',claves:['villadorada','valm']},
+  eclipse:{src:'juegos/eclipse/index.html',claves:['eclipse_profile','eclipse_ajustes']}
 };
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
 if(!g)location.replace('./');else{
