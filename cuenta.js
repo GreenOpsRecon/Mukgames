@@ -1,6 +1,7 @@
 // Cuenta de jugador y guardado en la nube. En cada juego:
 //   MKCuenta.sincronizar('id-del-juego', { claves:['prefijo-'], excluir:['prefijo-img-'], modo:'max'|'ultimo', alCargar(){} })
 (() => {
+window.MK_BASE = document.currentScript.src;
 const lee = k => { try { return localStorage.getItem(k) } catch { return null } };
 const pon = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} };
 const juegos = {};
@@ -110,7 +111,7 @@ function panel() {
   const boton = 'width:100%;padding:11px;margin-top:8px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;';
   d.innerHTML = ses
     ? `<h3>Hola, ${ses.nombre}</h3><p>Tu progreso se guarda en tu cuenta.</p><button id="s" style="${boton}background:#ff3d7f;color:#fff">Cerrar sesión</button><button id="x" style="${boton}">Volver</button><button id="del" style="${boton}background:none;color:#b00">Borrar mi cuenta</button>`
-    : `<form><h3>Tu cuenta</h3><input name="n" autocomplete="username" placeholder="Nombre de usuario" style="${campo}" required><input name="p" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 8)" style="${campo}" required><p id="err" role="alert" style="color:#b00"></p><button value="/entrar" style="${boton}background:#ff3d7f;color:#fff">Entrar</button><button value="/registro" style="${boton}background:#3ee6a0">Crear cuenta</button><button type="button" id="x" style="${boton}">Seguir sin cuenta</button><small>Apunta tu contraseña: no se puede recuperar.</small></form>`;
+    : `<form><h3>Tu cuenta</h3><input name="n" autocomplete="username" placeholder="Nombre de usuario" style="${campo}" required><input name="p" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 8)" style="${campo}" required><p id="err" role="alert" style="color:#b00"></p><button value="/entrar" style="${boton}background:#ff3d7f;color:#fff">Entrar</button><button value="/registro" style="${boton}background:#3ee6a0">Crear cuenta</button><button type="button" id="x" style="${boton}">Seguir sin cuenta</button><small>Apunta tu contraseña: no se puede recuperar. Al crear la cuenta se guardan tu nombre de usuario y partidas. Menores de 14: con permiso de un adulto. <a href="${new URL('privacidad.html', window.MK_BASE)}" target="_blank">Privacidad</a></small></form>`;
   document.body.append(d); d.showModal();
   d.addEventListener('close', () => d.remove());
   d.querySelector('#x').onclick = () => d.close();

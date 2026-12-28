@@ -61,7 +61,7 @@ function draw(){
 function show(){
  const t=q.value.toLowerCase();
  const l=G.filter(g=>(cat==='Todos'||g.c===cat)&&g.n.toLowerCase().includes(t));
- grid.innerHTML=l.map(g=>`<article class="g"><div class="cv" style="--bg:${g.bg}"><span>${g.e}</span>${g.i?`<img src="${g.i}" alt="Portada de ${g.n}" onerror="this.remove()">`:''}<span class="tag">${g.c}${g.a?' · +18':''}</span>${g.p&&!g.w?'<span class="lk">🔒 solo tú</span>':''}</div><div class="tx"><h2>${g.n}</h2><p>${g.d}</p>${g.w?'<button class="play off" disabled>${g.w}</button>':`<a class="play" href="${g.u}">▶ JUGAR</a>`}</div></article>`).join('')||'<p>No hay juegos con ese nombre.</p>';
+ grid.innerHTML=l.map(g=>`<article class="g"><div class="cv" style="--bg:${g.bg}"><span>${g.e}</span>${g.i?`<img src="${g.i}" alt="Portada de ${g.n}" onerror="this.remove()">`:''}<span class="tag">${g.c}${g.a?' · +18':''}</span>${g.p&&!g.w?'<span class="lk">🔒 solo tú</span>':''}</div><div class="tx"><h2>${g.n}</h2><p>${g.d}</p>${g.w?`<button class="play off" disabled>${g.w}</button>`:`<a class="play" href="${g.u}">▶ JUGAR</a>`}</div></article>`).join('')||'<p>No hay juegos con ese nombre.</p>';
 }
 q.oninput=show;draw();
-</script></body></html>
+</script><p style="text-align:center;padding:16px"><a href="privacidad.html" style="color:inherit">Política de privacidad</a></p></body></html>
