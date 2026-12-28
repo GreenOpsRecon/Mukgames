@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" data-edition="amigos">
+<head>
+<meta charset="utf-8">
+<title>Alien Tamer</title>
+<link rel="icon" href="icon.png">
+<meta name="claude:search" content="Alien Tamer es un juego 3D de criaturas alienígenas para jugar en el navegador. Construye tu colonia, incuba huevos, combina el ADN de 54 especies y hazlas evolucionar. Abre islas nuevas y lucha por turnos con equipos de tres en campaña, arena y desafíos. Funciona con ratón o con los dedos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;0,900;1,900&family=Titan+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./v/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="tags"></div>
+<div id="ui"></div>
+<div id="screens"></div>
+<div id="toasts" role="status"></div>
+<div id="fade"></div>
+<div id="load"><img class="logo" src="logo.webp" alt="Alien Tamer" width="900" height="747"><div class="bar cyan"><b id="loadb"></b></div><p id="loadt">Cargando…</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

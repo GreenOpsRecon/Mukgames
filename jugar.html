@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MK Studio Juegos</title>
+<style>html,body{margin:0;height:100%;background:#1c1147}body{display:flex;flex-direction:column;height:100dvh}
+header{display:flex;gap:8px;padding:5px 8px;align-items:center}header a{background:#fff;color:#1c1147;border-radius:30px;padding:9px 14px;font:700 15px system-ui;text-decoration:none}
+iframe{flex:1;border:0;width:100%}</style>
+<header><a href="./">← Juegos</a><span id="cta"></span></header>
+<iframe id="juego" title="Juego" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+<script src="config.js"></script><script src="cuenta.js"></script>
+<script>
+const JUEGOS={
+  greenops:{src:'greenops/juego.html',claves:['empire-city','gops-','ect-'],excluir:['gops-did','gops-pend','gops-acc']},
+  alien:{src:'juegos/alien/index.html',claves:['xenoverse-']},
+  vad:{src:'juegos/vad/index.html',claves:['villadorada','valm']}
+};
+const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
+if(!g)location.replace('./');else{
+  MKCuenta.boton(document.getElementById('cta'));
+  MKCuenta.sincronizar(id,{claves:g.claves,excluir:g.excluir,modo:'ultimo',
+    // El juego se descarga antes de escribir la partida de la nube, para que no la pise al cerrarse
+    antes:()=>f.getAttribute('src')&&new Promise(r=>{f.onload=()=>{f.onload=null;r()};f.src='about:blank'}),
+    alCargar(){if(f.getAttribute('src')==='about:blank')f.src=g.src}
+  }).then(()=>{f.src=g.src});
+}
+</script>

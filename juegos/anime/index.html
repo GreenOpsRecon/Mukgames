@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anime: ¿Más o Menos?</title>
+<meta name="claude:search" content="Juego higher or lower de anime en español. Se comparan popularidad, nota, año de estreno, episodios o altura de personajes, en modos clásico, tres vidas, contrarreloj y duelo para dos.">
+<style>
+:root{--bg:#120f1f;--card:#1f1a33;--ink:#f6f2ff;--mut:#a89fc4;--a:#ff4f8b;--b:#3ee6d0;--y:#ffd166}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{width:100%;max-width:720px}
+h1{font-size:clamp(28px,8vw,46px);font-weight:900;letter-spacing:-1px;text-align:center;font-style:italic}
+h1 span{color:var(--a)}h1 em{color:var(--b)}
+h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:2px;margin:20px 0 8px}
+.sub{text-align:center;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opt{background:var(--card);border:2px solid transparent;border-radius:14px;padding:12px;text-align:left}
+.opt b{display:block}.opt small{color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--a);background:#34204a}
+.big{display:block;width:100%;margin-top:20px;background:var(--a);color:#190510;font-weight:900;font-size:20px;border-radius:14px;padding:14px}
+.ghost{display:block;margin:12px auto 0;color:var(--mut);text-decoration:underline}
+.hud{display:flex;justify-content:space-between;gap:8px;font-weight:800;margin-bottom:10px}
+.q{text-align:center;font-weight:700;margin-bottom:10px}
+.card{border-radius:20px;padding:22px 14px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:linear-gradient(145deg,#3b2a6b,#201a38)}
+.card.r{background:linear-gradient(145deg,#155e63,#1b2238)}
+.card .n{font-size:clamp(20px,6vw,28px);font-weight:900;line-height:1.15}
+.card .d{color:var(--mut);font-size:14px}
+.card .v{font-size:clamp(30px,10vw,46px);font-weight:900;color:var(--y);font-variant-numeric:tabular-nums}
+.card.ok{outline:4px solid var(--b)}.card.ko{outline:4px solid var(--a);animation:sh .3s 2}
+@keyframes sh{50%{transform:translateX(8px)}}
+.pic{position:relative;width:104px;height:104px;border-radius:18px;display:grid;place-items:center;font-size:54px;cursor:pointer;background:radial-gradient(circle at 30% 25%,hsl(var(--h) 85% 62%),hsl(calc(var(--h) + 60) 65% 26%));flex:none}
+.pic img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.pic i{position:absolute;right:-6px;bottom:-6px;font-size:14px;font-style:normal;background:var(--bg);border-radius:50%;padding:4px 6px}
+.pic input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pic:focus-within{outline:3px solid var(--y)}
+@media(max-height:900px) and (max-width:679px){.card{padding:12px;gap:2px;min-height:0}.pic{width:72px;height:72px;font-size:38px}.card .v{font-size:32px}.card .n{font-size:20px}}
+.vs{text-align:center;font-weight:900;font-style:italic;color:var(--a);font-size:22px;margin:6px}
+.ans{display:flex;gap:10px;margin-top:10px;width:100%}
+.ans button{flex:1;padding:14px 6px;border-radius:12px;font-weight:900;background:var(--b);color:#04231f}
+.ans button+button{background:var(--a);color:#190510}
+.ans button:disabled{opacity:.4}
+.end{text-align:center;padding-top:30px}.end .s{font-size:72px;font-weight:900;color:var(--y)}
+@media(min-width:680px){.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.card{min-height:280px}}
+</style>
+<div style="position:fixed;bottom:10px;left:10px;z-index:5;display:flex;gap:8px"><a href="../../" style="background:#fff;color:#1c1147;border-radius:30px;padding:9px 14px;font-weight:700;text-decoration:none">← Juegos</a><span id="cta"></span></div>
+<main id="app" style="padding-bottom:60px"></main>
+<script src="../../config.js"></script><script src="../../cuenta.js"></script>
+<script>
+// Popularidad y nota: MyAnimeList (lista de los 50 más populares, consultada en diciembre de 2026)
+// nombre|año|nota|miembros|episodios (0 = película)
+const A=`Ataque a los Titanes|2013|8.58|4470540|25
+Death Note|2006|8.62|4406721|37
+Fullmetal Alchemist: Brotherhood|2009|9.11|3768401|64
+One Punch Man|2015|8.47|3584652|12
+Sword Art Online|2012|7.23|3356838|25
+My Hero Academia|2016|7.82|3379642|13
+Kimetsu no Yaiba|2019|8.39|3546219|26
+Naruto|2002|8.03|3191208|220
+Hunter x Hunter (2011)|2011|9.03|3275301|148
+Tokyo Ghoul|2014|7.79|3117148|12
+Your Name|2016|8.82|3096454|0
+Steins;Gate|2011|9.07|2876654|24
+Jujutsu Kaisen|2020|8.48|3156076|24
+No Game No Life|2014|8.03|2595463|12
+One Piece|1999|8.72|2757563|
+A Silent Voice|2016|8.93|2690669|0
+Code Geass|2006|8.71|2535049|25
+Your Lie in April|2014|8.64|2480173|22
+Toradora!|2008|8.03|2408867|25
+Re:Zero|2016|8.26|2538516|25
+Noragami|2014|7.94|2353119|12
+Erased|2016|8.31|2343447|12
+Akame ga Kill!|2014|7.49|2315176|24
+Angel Beats!|2010|8.05|2235729|13
+Mob Psycho 100|2016|8.49|2383368|12
+Nanatsu no Taizai|2014|7.59|2248128|24
+Assassination Classroom|2015|8.06|2265724|22
+Mirai Nikki|2011|7.37|2170794|26
+Haikyu!!|2014|8.43|2221653|25
+The Promised Neverland|2019|8.46|2199884|12
+Bleach|2004|8.01|2277002|366
+KonoSuba|2016|8.08|2199874|10
+Blue Exorcist|2011|7.46|2081149|25
+Parasyte|2014|8.32|2081058|24
+Cowboy Bebop|1998|8.75|2104536|26
+El viaje de Chihiro|2001|8.77|2071120|0
+Neon Genesis Evangelion|1995|8.38|2087137|26
+Violet Evergarden|2018|8.70|2051054|13
+Death Parade|2015|8.13|1951941|12
+Fairy Tail|2009|7.57|1872145|175
+Kaguya-sama: Love is War|2019|8.40|1992831|12
+Dr. Stone|2019|8.26|2010404|24
+Bunny Girl Senpai|2018|8.23|2014734|13
+Kill la Kill|2013|8.02|1879821|24
+Another|2012|7.46|1817466|12
+JoJo's Bizarre Adventure (2012)|2012|7.87|1918523|26
+Black Clover|2017|8.15|1973569|170
+Darling in the FranXX|2018|7.21|1859821|24
+Food Wars!|2015|8.10|1771754|24
+Psycho-Pass|2012|8.32|1777340|22`.split('\n').map(l=>{const [n,y,s,m,e]=l.split('|');return{n,y:+y,s:+s,m:+m,e:+e||0}});
+// Alturas oficiales aproximadas (cm), en la versión indicada
+const C=`Levi|Ataque a los Titanes|160
+Erwin Smith|Ataque a los Titanes|188
+Mikasa (inicio)|Ataque a los Titanes|170
+Monkey D. Luffy (tras el salto)|One Piece|174
+Roronoa Zoro (tras el salto)|One Piece|181
+Sanji (tras el salto)|One Piece|180
+Nami (tras el salto)|One Piece|170
+Franky (tras el salto)|One Piece|240
+Naruto (Shippuden)|Naruto|166
+Sasuke (Shippuden)|Naruto|168
+Kakashi|Naruto|181
+Satoru Gojo|Jujutsu Kaisen|190
+Yuji Itadori|Jujutsu Kaisen|173
+Edward Elric (inicio)|Fullmetal Alchemist|149
+Saitama|One Punch Man|175
+Genos|One Punch Man|178
+Izuku Midoriya (inicio)|My Hero Academia|166
+Katsuki Bakugo (inicio)|My Hero Academia|172
+All Might (musculado)|My Hero Academia|220
+L Lawliet|Death Note|179
+Gon Freecss|Hunter x Hunter|154
+Killua Zoldyck|Hunter x Hunter|158
+Tanjiro Kamado|Kimetsu no Yaiba|165
+Nezuko Kamado|Kimetsu no Yaiba|153
+Kyojuro Rengoku|Kimetsu no Yaiba|177
+Tobio Kageyama (1.er año)|Haikyu!!|181
+Shoyo Hinata (1.er año)|Haikyu!!|163
+Asta (inicio)|Black Clover|155
+Yuno (inicio)|Black Clover|171
+Rukia Kuchiki|Bleach|144
+Jotaro Kujo (parte 3)|JoJo|195`.split('\n').map(l=>{const [n,f,h]=l.split('|');return{n,f,h:+h}});
+// Emblema y tono propios de cada serie (en el mismo orden que la lista)
+const E='🏰 📓 ⚗️ 👊 🗡️ 🦸 🌊 🍥 🎣 ☕ ☄️ ⏳ 🤞 🎲 👒 🤟 ♟️ 🎹 🐯 🔁 ⛩️ 🕰️ 🔪 🎸 💯 🐗 🎯 📱 🏐 🏚️ 🌙 💥 🔥 🖐️ 🚀 🐉 🤖 ✉️ 🍸 🧚 💘 🧪 🐰 ✂️ ☂️ 💪 🍀 🦖 🍳 🔫'.split(' ');
+const art={};A.forEach((x,i)=>art[x.n]=[E[i],(i*47)%360]);
+const ALIAS={'Fullmetal Alchemist':'Fullmetal Alchemist: Brotherhood','Hunter x Hunter':'Hunter x Hunter (2011)','JoJo':"JoJo's Bizarre Adventure (2012)"};
+const serie=x=>x.f?(ALIAS[x.f]||x.f):x.n;
+// Imágenes propias del jugador: se guardan solo en este navegador
+const mem={};
+const getImg=k=>{if(mem[k])return mem[k];try{return localStorage.getItem('hl-img-'+k)}catch(e){return null}};
+function emblem(x){
+ const [e,h]=art[serie(x)]||['✨',260],src=getImg(x.n);
+ return `<label class="pic" style="--h:${h}" title="Toca para poner tu propia imagen">${src?`<img src="${src}" alt="">`:`<span>${e}</span>`}<i>📷</i><input type="file" accept="image/*" data-n="${encodeURIComponent(x.n)}" aria-label="Poner imagen"></label>`;
+}
+function bindPics(){
+ app.querySelectorAll('.pic input').forEach(inp=>inp.onchange=()=>{
+  const f=inp.files[0];if(!f)return;const n=decodeURIComponent(inp.dataset.n),url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+   const c=document.createElement('canvas'),side=Math.min(im.width,im.height);c.width=c.height=240;
+   c.getContext('2d').drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,240,240);
+   const d=c.toDataURL('image/jpeg',.8);mem[n]=d;try{localStorage.setItem('hl-img-'+n,d)}catch(e){}
+   URL.revokeObjectURL(url);
+   const lab=inp.parentNode;lab.querySelector('span,img').outerHTML=`<img src="${d}" alt="">`;
+  };
+  im.src=url;
+ });
+}
+const num=v=>v.toLocaleString('es-ES');
+const CATS={
+ pop:{t:'🔥 Popularidad',d:'Miembros en MyAnimeList',pool:A,k:'m',q:'¿Tiene más o menos seguidores?',f:v=>num(v),u:'miembros',hi:'Más',lo:'Menos'},
+ nota:{t:'⭐ Nota',d:'Puntuación en MyAnimeList',pool:A,k:'s',q:'¿Su nota es mayor o menor?',f:v=>v.toFixed(2),u:'sobre 10',hi:'Mayor',lo:'Menor'},
+ year:{t:'📅 Estreno',d:'¿Antes o después?',pool:A,k:'y',q:'¿Se estrenó después o antes?',f:v=>String(v),u:'año de estreno',hi:'Después',lo:'Antes'},
+ eps:{t:'📺 Episodios',d:'Primera temporada o serie',pool:A.filter(x=>x.e),k:'e',q:'¿Tiene más o menos episodios? (1.ª temporada o serie)',f:v=>String(v),u:'episodios',hi:'Más',lo:'Menos'},
+ alt:{t:'📏 Alturas',d:'Personajes, en cm',pool:C,k:'h',q:'¿Es más alto o más bajo?',f:v=>v+' cm',u:'altura',hi:'Más alto',lo:'Más bajo'},
+ mix:{t:'🎲 Caos',d:'La categoría cambia en cada ronda'}
+};
+const MODES={clasico:{t:'Clásico',d:'Un fallo y se acabó'},vidas:{t:'3 vidas',d:'Aguanta lo que puedas'},reloj:{t:'Contrarreloj',d:'60 segundos, fallar resta 3'},duelo:{t:'Duelo 1 vs 1',d:'Por turnos, gana quien llegue a 10'}};
+const app=document.getElementById('app');
+let cat='pop',mode='clasico',G=null,timer=null,pending=null;
+const get=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const rnd=a=>a[Math.random()*a.length|0];
+function stop(){clearInterval(timer);clearTimeout(pending);G=null}
+function menu(){
+ stop();
+ const opts=(o,sel,attr)=>Object.entries(o).map(([k,v])=>`<button class="opt" data-${attr}="${k}" aria-pressed="${k===sel}"><b>${v.t}</b><small>${v.d}</small></button>`).join('');
+ app.innerHTML=`<h1>ANIME <span>MÁS</span> o <em>MENOS</em></h1><p class="sub">Higher or lower para otakus</p>
+ <h2>Categoría</h2><div class="grid">${opts(CATS,cat,'c')}</div>
+ <h2>Modo</h2><div class="grid">${opts(MODES,mode,'m')}</div>
+ <button class="big" id="go">JUGAR</button>
+ <p class="sub" style="margin-top:10px">${mode==='duelo'?'Pasad el móvil en cada turno':'Tu récord: '+get('hl-'+cat+'-'+mode)}</p>
+ <p class="sub" style="margin-top:16px;font-size:12px">Popularidad y notas: MyAnimeList, consultado en diciembre de 2026 (pueden haber cambiado). Alturas aproximadas según fichas oficiales. Toca el emblema de una carta para ponerle tu propia imagen (se guarda solo en este dispositivo).</p>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;menu()});
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;menu()});
+ document.getElementById('go').onclick=start;
+}
+function start(){
+ stop();
+ G={score:0,lives:mode==='vidas'?3:1,time:60,p:[0,0],turn:0,seen:{}};
+ newRound(true);
+ if(mode==='reloj')timer=setInterval(()=>{G.time--;hud();if(G.time<=0)end()},1000);
+}
+function pick(c,not){
+ const pool=CATS[c].pool;let seen=G.seen[c]||(G.seen[c]=new Set());
+ let free=pool.filter(x=>!seen.has(x)&&x!==not);
+ if(!free.length){seen.clear();free=pool.filter(x=>x!==not)}
+ const x=rnd(free);seen.add(x);return x;
+}
+function newRound(fresh){
+ const c=cat==='mix'?rnd(['pop','nota','year','eps','alt']):cat;
+ // En una categoría fija, la carta de la derecha pasa a la izquierda
+ const a=!fresh&&cat!=='mix'?G.b:pick(c);
+ G.c=c;G.a=a;G.b=pick(c,a);G.lock=false;draw();
+}
+function hud(){
+ const el=document.getElementById('hud');if(!el||!G)return;
+ el.innerHTML=mode==='duelo'
+ ?`<span style="color:var(--b)">${G.turn===0?'▶ ':''}J1: ${G.p[0]}</span><span style="color:var(--a)">${G.turn===1?'▶ ':''}J2: ${G.p[1]}</span>`
+ :`<span>Puntos: ${G.score}</span><span>${mode==='reloj'?'⏱ '+Math.max(0,G.time)+' s':mode==='vidas'?'❤️'.repeat(G.lives):'Récord: '+get('hl-'+cat+'-'+mode)}</span>`;
+}
+function draw(){
+ const C_=CATS[G.c],info=x=>G.c==='alt'?x.f:'';
+ app.innerHTML=`<div class="hud" id="hud"></div><p class="q">${mode==='duelo'?'Turno del J'+(G.turn+1)+' · ':''}${C_.q}</p>
+ <div class="duel"><div class="card">${emblem(G.a)}<div class="n">${G.a.n}</div><div class="d">${info(G.a)}</div><div class="v">${C_.f(G.a[C_.k])}</div><div class="d">${C_.u}</div></div>
+ <div class="vs">VS</div>
+ <div class="card r" id="rc" aria-live="polite">${emblem(G.b)}<div class="n">${G.b.n}</div><div class="d">${info(G.b)}</div><div class="v" id="val">?</div><div class="d">${C_.u}</div>
+ <div class="ans"><button id="hi">▲ ${C_.hi}</button><button id="lo">▼ ${C_.lo}</button></div></div></div>
+ <button class="ghost" id="quit">Volver al menú</button>`;
+ document.getElementById('hi').onclick=()=>answer(1);
+ document.getElementById('lo').onclick=()=>answer(-1);
+ document.getElementById('quit').onclick=menu;
+ hud();bindPics();
+}
+function answer(dir){
+ if(!G||G.lock)return;G.lock=true;
+ const C_=CATS[G.c],a=G.a[C_.k],b=G.b[C_.k],ok=a===b||(b>a?1:-1)===dir;
+ document.getElementById('val').textContent=C_.f(b)+(a===b?' (empate ✓)':'');
+ document.getElementById('rc').classList.add(ok?'ok':'ko');
+ document.getElementById('hi').disabled=document.getElementById('lo').disabled=true;
+ let over=false;
+ if(mode==='duelo'){
+  if(ok)G.p[G.turn]++;
+  // Se acaba cuando ambos han jugado los mismos turnos, alguien tiene 10 y no hay empate
+  if(G.turn===1&&Math.max(...G.p)>=10&&G.p[0]!==G.p[1])over=true;
+  G.turn=1-G.turn;
+ }else if(ok)G.score++;
+ else if(mode==='reloj')G.time-=3;
+ else if(--G.lives<=0)over=true;
+ hud();
+ pending=setTimeout(()=>{if(!G)return;over||(mode==='reloj'&&G.time<=0)?end():newRound(false)},mode==='reloj'?800:1500);
+}
+function end(){
+ if(!G)return;const g=G;stop();
+ let body;
+ if(mode==='duelo')body=`<h1>¡Gana el <span>J${g.p[0]>g.p[1]?1:2}</span>!</h1><div class="s">${g.p[0]} - ${g.p[1]}</div>`;
+ else{
+  const k='hl-'+cat+'-'+mode,best=get(k),rec=g.score>best;if(rec)set(k,g.score);
+  const rank=g.score<3?'Figurante de relleno':g.score<8?'Genin':g.score<15?'Cazador con licencia':g.score<25?'Hashira':'Rey de los otakus';
+  body=`<h1>${mode==='reloj'?'¡Tiempo!':'Game over'}</h1><div class="s">${g.score}</div><p>Rango: <b>${rank}</b></p><p class="sub">${rec?'🏆 ¡Nuevo récord!':'Récord: '+best}</p>`;
+ }
+ app.innerHTML=`<div class="end">${body}<button class="big" id="again">Otra vez</button><button class="ghost" id="back">Cambiar modo</button></div>`;
+ document.getElementById('again').onclick=start;document.getElementById('back').onclick=menu;
+}
+addEventListener('keydown',e=>{if(G&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();answer(e.key==='ArrowUp'?1:-1)}});
+menu();
+MKCuenta.boton(document.getElementById('cta'));
+MKCuenta.sincronizar('anime',{claves:['hl-'],excluir:['hl-img-'],modo:'max',alCargar(){if(document.getElementById('go'))menu()}});
+</script></body></html>
