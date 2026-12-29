@@ -18,7 +18,8 @@ const JUEGOS={
   kirinarena:{src:'juegos/kirin-arena/index.html',claves:['kirin-arena.']},
   aliendefense:{src:'juegos/alien-defense/index.html',claves:['alien-defense-save']},
   penaltis:{src:'juegos/penaltis/index.html',claves:['wpc-save']},
-  waifu:{src:'juegos/waifu/index.html',claves:['sakura-tycoon-v1']}
+  waifu:{src:'juegos/waifu/index.html',claves:['sakura-tycoon-v1']},
+  pico:{src:'juegos/pico-prisma/index.html',claves:['pico-prisma:']}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
