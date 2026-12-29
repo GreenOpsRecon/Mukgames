@@ -102,16 +102,18 @@ async function salir() {
 
 function pintar() {
   const b = document.getElementById('mk-btn');
-  if (b) b.textContent = ses ? '👤 ' + ses.nombre : '👤 Entrar';
+  if (b) b.textContent = ses ? '👤 ' + ses.nombre : 'Entrar';
+  const r = document.getElementById('mk-reg');
+  if (r) r.style.display = ses ? 'none' : '';
 }
-function panel() {
+function panel(alta) {
   const d = document.createElement('dialog');
   d.style.cssText = 'margin:auto;border:0;border-radius:18px;padding:20px;width:min(92vw,340px);background:#fff;color:#1c1147;font:16px system-ui';
   const campo = 'width:100%;padding:10px;margin:6px 0;border:2px solid #ccc;border-radius:10px;font:inherit';
   const boton = 'width:100%;padding:11px;margin-top:8px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;';
   d.innerHTML = ses
     ? `<h3>Hola, ${ses.nombre}</h3><p>Tu progreso se guarda en tu cuenta.</p><button id="s" style="${boton}background:#ff3d7f;color:#fff">Cerrar sesión</button><button id="x" style="${boton}">Volver</button><button id="del" style="${boton}background:none;color:#b00">Borrar mi cuenta</button>`
-    : `<form><h3>Tu cuenta</h3><input name="n" autocomplete="username" placeholder="Nombre de usuario" style="${campo}" required><input name="p" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 8)" style="${campo}" required><p id="err" role="alert" style="color:#b00"></p><button value="/entrar" style="${boton}background:#ff3d7f;color:#fff">Entrar</button><button value="/registro" style="${boton}background:#3ee6a0">Crear cuenta</button><button type="button" id="x" style="${boton}">Seguir sin cuenta</button><small>Apunta tu contraseña: no se puede recuperar. Al crear la cuenta se guardan tu nombre de usuario y partidas. Menores de 14: con permiso de un adulto. <a href="${new URL('privacidad.html', window.MK_BASE)}" target="_blank">Privacidad</a></small></form>`;
+    : `<form><h3>${alta ? 'Crea tu cuenta' : 'Entra en tu cuenta'}</h3>${alta ? '<p style="margin:4px 0">Elige tu nombre de usuario: es el que saldrá en los rankings.</p>' : ''}<input name="n" autocomplete="username" placeholder="Nombre de usuario" aria-label="Nombre de usuario" maxlength="20" style="${campo}" required><input name="p" type="password" autocomplete="${alta ? 'new-password' : 'current-password'}" placeholder="Contraseña (mín. 8)" aria-label="Contraseña" style="${campo}" required>${alta ? `<input name="p2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" aria-label="Repite la contraseña" style="${campo}" required>` : ''}<p id="err" role="alert" style="color:#b00"></p><button style="${boton}background:#ff4d6d;color:#fff">${alta ? 'Registrarme' : 'Entrar'}</button><button type="button" id="otro" style="${boton}background:#eee9ff">${alta ? 'Ya tengo cuenta' : 'Crear una cuenta'}</button><button type="button" id="x" style="${boton}background:none">Seguir sin cuenta</button><small>${alta ? 'Apunta tu contraseña: no se puede recuperar. Se guardan tu usuario y tus partidas; tu usuario y puntuaciones se ven en los rankings. Menores de 14: con permiso de un adulto. ' : ''}<a href="${new URL('privacidad.html', window.MK_BASE)}" target="_blank">Privacidad</a></small></form>`;
   document.body.append(d); d.showModal();
   d.addEventListener('close', () => d.remove());
   d.querySelector('#x').onclick = () => d.close();
@@ -121,16 +123,23 @@ function panel() {
       if (!confirm('Se borrarán tu cuenta y tus partidas. No se puede deshacer.')) return;
       await api('DELETE', '/cuenta'); await limpiar(); ses = null; pon('mk-sesion', null); location.reload();
     };
-  } else d.querySelector('form').onsubmit = async e => {
+  } else {
+    d.querySelector('#otro').onclick = () => { d.close(); panel(!alta) };
+    d.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const f = e.target, err = d.querySelector('#err');
     err.textContent = 'Un momento…';
-    try { await entrar(e.submitter?.value || '/entrar', f.n.value, f.p.value); pintar(); d.close() }
-    catch (x) { err.textContent = x.message }
-  };
+    try {
+      if (alta && f.p.value !== f.p2.value) throw new Error('Las contraseñas no coinciden');
+      await entrar(alta ? '/registro' : '/entrar', f.n.value, f.p.value); pintar(); d.close(); dispatchEvent(new Event('mk-cuenta'));
+    } catch (x) { err.textContent = x.message }
+    };
+  }
 }
 
 window.MKCuenta = {
+  nombre: () => ses?.nombre,
+  registro: () => panel(true),
   sincronizar(id, o) {
     juegos[id] = { ...o, primera: true };
     const lista = JSON.parse(lee('mk-juegos') || '{}');
@@ -145,8 +154,12 @@ window.MKCuenta = {
     const b = document.createElement('button');
     b.id = 'mk-btn';
     b.style.cssText = 'border:0;border-radius:30px;padding:9px 16px;font:700 15px system-ui;background:#ffe03d;color:#1c1147;cursor:pointer';
-    b.onclick = panel;
-    donde.append(b); pintar();
+    b.onclick = () => panel(false);
+    const r = document.createElement('button');
+    r.id = 'mk-reg'; r.textContent = 'Registrarse';
+    r.style.cssText = b.style.cssText + ';background:#ff4d6d;color:#fff;margin-right:6px';
+    r.onclick = () => panel(true);
+    donde.append(r, b); pintar();
   }
 };
 })();

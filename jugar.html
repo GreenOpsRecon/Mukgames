@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;background:#120a2a}body{display:flex;flex-direction:column;height:100dvh}
 header{display:flex;gap:8px;padding:5px 8px;align-items:center}header a{background:#f5f2ff;color:#120a2a;border-radius:30px;padding:9px 14px;font:700 15px system-ui;text-decoration:none}
 iframe{flex:1;border:0;width:100%}</style>
-<header><a href="./">← Juegos</a><span id="cta"></span></header>
+<header><a href="./">← Juegos</a><a id="rk" href="rankings.html">🏆</a><span id="cta"></span></header>
 <iframe id="juego" title="Juego" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
 <script src="config.js"></script><script src="cuenta.js"></script>
 <script>
@@ -21,6 +21,7 @@ const JUEGOS={
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
 if(!g)location.replace('./');else{
   MKCuenta.boton(document.getElementById('cta'));
+  document.getElementById('rk').href='rankings.html?j='+id;
   MKCuenta.sincronizar(id,{claves:g.claves,excluir:g.excluir,modo:'ultimo',
     // El juego se descarga antes de escribir la partida de la nube, para que no la pise al cerrarse
     antes:()=>f.getAttribute('src')&&new Promise(r=>{f.onload=()=>{f.onload=null;r()};f.src='about:blank'}),

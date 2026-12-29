@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rankings · Mukgames.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 16px/1.45 Figtree,system-ui,sans-serif;background:#120a2a radial-gradient(90% 420px at 50% 0,#6d3bff66,transparent) no-repeat;color:#f5f2ff;min-height:100vh}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+main{max-width:640px;margin:auto;padding:14px 14px 60px}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header>a{margin-right:auto;background:#ffffff14;border-radius:14px;padding:9px 14px;font-weight:700}
+h1{font:800 34px/1.1 Unbounded,system-ui,sans-serif;letter-spacing:-.03em;margin:22px 0 16px}
+#juegos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#juegos button{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#221548;display:flex;align-items:flex-end;text-align:left;padding:8px;font-weight:700;font-size:13px;line-height:1.15;isolation:isolate;border:3px solid transparent}
+#juegos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#juegos button:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0c0620f2,#0c062033);z-index:-1}
+#juegos button[aria-pressed=true]{border-color:#ffd84d}
+h2{font:600 20px Unbounded,system-ui,sans-serif;margin:28px 0 4px}
+#como{color:#b7aedd;margin-bottom:12px}
+ol{list-style:none}
+li{display:flex;gap:12px;align-items:center;background:#221548;border-radius:14px;padding:12px 14px;margin-top:6px}
+li i{font:800 16px Unbounded,system-ui,sans-serif;font-style:normal;width:36px;flex:none;color:#b7aedd}
+li b{flex:1;overflow-wrap:anywhere}li span{text-align:right;font-size:14px;color:#d9d3f7}
+li:nth-child(1){background:linear-gradient(90deg,#8a6500,#221548)}li:nth-child(2){background:linear-gradient(90deg,#585d72,#221548)}li:nth-child(3){background:linear-gradient(90deg,#7a4425,#221548)}
+li.yo{outline:2px solid #ff4d6d}
+.acc{display:inline-block;background:#ff4d6d;color:#fff;border-radius:14px;padding:12px 20px;font-weight:700;margin-top:14px}
+</style></head><body>
+<main>
+<header><a href="./">← Juegos</a><span id="cta"></span></header>
+<h1>Rankings</h1>
+<div id="juegos"></div>
+<h2 id="titulo"></h2><p id="como"></p>
+<ol id="lista" aria-live="polite"></ol>
+<div id="pie"></div>
+</main>
+<script src="config.js"></script><script src="cuenta.js"></script>
+<script>
+// Un juego nuevo necesita una línea aquí y su cálculo en la función puntos() del Worker
+const J=[
+['vad','Vengeful Ancestral Demons','rpg.jpg','Nivel del personaje más alto.'],
+['zombies','Pixel Zombies','zombies.jpg','Piso más alto alcanzado; a igualdad, más bajas.'],
+['aliendefense','Alien Defense','alien-defense.jpg','Nivel más alto superado; a igualdad, más estrellas.'],
+['penaltis','World Penalty','penaltis.jpg','Partidos ganados; a igualdad, más goles.'],
+['eclipse','Project Eclipse','eclipse.png','Experiencia total. No cuenta el modo prueba: desactívalo en Ajustes.'],
+['overdrive','Overdrive','overdrive.jpg','Reputación conseguida.'],
+['alien','Alien Tamer','alien.jpg','Nivel de domador.'],
+['waifu','Waifu Restaurant','waifu.jpg','Nivel de cocina; a igualdad, más clientes.'],
+['greenops','GREEN OPS (+18)','greenops.jpg','Dinero total ganado.'],
+['anime','Anime: ¿Más o Menos?','','Mejor puntuación en cualquier modo.']];
+const $=id=>document.getElementById(id);
+MKCuenta.boton($('cta'));
+let id=new URLSearchParams(location.search).get('j');if(!J.some(g=>g[0]===id))id='vad';
+$('juegos').innerHTML=J.map(g=>`<button data-j="${g[0]}">${g[2]?`<img src="c/${g[2]}" alt="" loading="lazy">`:''}${g[1]}</button>`).join('');
+async function ver(){
+ const g=J.find(x=>x[0]===id),pedido=id;
+ document.querySelectorAll('#juegos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j===id));
+ $('titulo').textContent=g[1];$('como').textContent=g[3];$('lista').innerHTML='<li>Cargando…</li>';
+ const yo=MKCuenta.nombre();
+ $('pie').innerHTML=yo?`<a class="acc" href="${id==='anime'?'juegos/anime/':'jugar.html?j='+id}">Jugar y subir puesto</a>`:'<button class="acc" id="alta">Regístrate para salir en el ranking</button>';
+ if($('alta'))$('alta').onclick=MKCuenta.registro;
+ try{
+  const res=await fetch(window.MK_API+'/ranking/'+id);if(!res.ok)throw 0;const d=await res.json();
+  if(pedido!==id)return;
+  // los nombres solo admiten a-z, 0-9 y _ ; el texto lo genera el servidor
+  $('lista').innerHTML=d.lista.map((f,k)=>`<li class="${f.nombre===yo?'yo':''}"><i>${k+1}</i><b>${f.nombre}</b><span>${f.texto}</span></li>`).join('')||'<li>Todavía no hay marcas. ¡Sé el primero!</li>';
+ }catch(e){if(pedido===id)$('lista').innerHTML='<li>No se ha podido cargar el ranking. Prueba otra vez.</li>'}
+}
+$('juegos').onclick=e=>{const b=e.target.closest('button');if(!b)return;id=b.dataset.j;history.replaceState(null,'','?j='+id);ver();$('titulo').scrollIntoView({behavior:'smooth'})};
+addEventListener('mk-cuenta',ver);
+ver();
+</script></body></html>

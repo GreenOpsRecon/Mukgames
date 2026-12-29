@@ -14,7 +14,9 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}but
 #amb{position:absolute;inset:0 0 auto;height:720px;background:radial-gradient(90% 70% at 50% 18%,var(--glow),transparent 72%);opacity:.55;transition:background .6s;pointer-events:none;z-index:-1}
 .w{max-width:1180px;margin:auto;padding:0 14px}
 header{display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
-.logo{font:800 20px var(--disp);letter-spacing:-.02em;margin-right:auto}.logo i{font-style:normal;color:var(--sun)}
+.logo{font:800 20px var(--disp);letter-spacing:-.02em;margin-right:auto}.rk{order:4;width:100%;text-align:center;background:#ffffff14;border:1px solid #ffd84d66;border-radius:14px;padding:11px;font-weight:700}
+@media(min-width:720px){.rk{order:0;width:auto;padding:9px 16px}}
+.logo i{font-style:normal;color:var(--sun)}
 #q{order:3;width:100%;background:#ffffff14;border:1px solid #ffffff1f;border-radius:14px;padding:11px 16px}
 #q::placeholder{color:var(--mut)}
 @media(min-width:720px){#q{order:0;width:280px}}
@@ -63,7 +65,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:34px 0 8px}foot
 </style></head><body>
 <div id="amb"></div>
 <div class="w">
-<header><a class="logo" href="./">mukgames<i>.com</i></a><input id="q" type="search" placeholder="Busca tu próximo juego" aria-label="Buscar juego"><span id="cta"></span></header>
+<header><a class="logo" href="./">mukgames<i>.com</i></a><a class="rk" href="rankings.html">🏆 Rankings</a><input id="q" type="search" placeholder="Busca tu próximo juego" aria-label="Buscar juego"><span id="cta"></span></header>
 <section class="stage" id="stage" aria-label="Juegos destacados"></section>
 <section id="rec" hidden><h2>Seguir jugando</h2><div class="row"></div></section>
 <nav id="nav" aria-label="Categorías"></nav>
