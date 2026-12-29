@@ -27,7 +27,7 @@ button[hidden]{display:none}
 <canvas id="canvas" tabindex="0" aria-label="Juego Overdrive"></canvas>
 <div id="cover">
 <h1>Overdrive</h1>
-<p id="info">Distrito Marina de Sunbay. En el móvil se juega con los pulgares, en vertical u horizontal; en ordenador, con flechas, espacio, F y C.</p>
+<p id="info">Distrito Marina de Sunbay. En el móvil se juega con los pulgares, en vertical u horizontal; en ordenador, con teclado (WASD o flechas) y ratón.</p>
 <div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
 <button id="play" hidden>Jugar</button>
 <p id="note" aria-live="polite">Descargando el juego…</p>
@@ -36,8 +36,8 @@ button[hidden]{display:none}
 <script>
 {
 // Los archivos grandes van en trozos (el alojamiento limita el tamaño por archivo); aquí se vuelven a unir.
-const PIECES = {"index.pck": [{"file": "index-pck-72596e88-0.bin", "size": 25165824}, {"file": "index-pck-72596e88-1.bin", "size": 25165824}, {"file": "index-pck-72596e88-2.bin", "size": 25165824}, {"file": "index-pck-72596e88-3.bin", "size": 13517888}], "index.side.wasm": [{"file": "index-wasm-d9da95bf-0.bin", "size": 25165824}, {"file": "index-wasm-d9da95bf-1.bin", "size": 10855324}], "index.wasm": [{"file": "index-wasm-96b133af-0.bin", "size": 1350802}], "liboverdrive.web.template_release.wasm32.nothreads.wasm": [{"file": "liboverdrive-wasm-c9c20bbc-0.bin", "size": 675916}]};
-const CONFIG = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 89015360, "index.wasm": 1350802}, "focusCanvas": true, "gdextensionLibs": ["liboverdrive.web.template_release.wasm32.nothreads.wasm"], "godotPoolSize": 4};
+const PIECES = {"index.pck": [{"file": "index-pck-7e9a438f-0.bin", "size": 25165824}, {"file": "index-pck-7e9a438f-1.bin", "size": 25165824}, {"file": "index-pck-7e9a438f-2.bin", "size": 25165824}, {"file": "index-pck-7e9a438f-3.bin", "size": 13520704}], "index.side.wasm": [{"file": "index-wasm-d9da95bf-0.bin", "size": 25165824}, {"file": "index-wasm-d9da95bf-1.bin", "size": 10855324}], "index.wasm": [{"file": "index-wasm-96b133af-0.bin", "size": 1350802}], "liboverdrive.web.template_release.wasm32.nothreads.wasm": [{"file": "liboverdrive-wasm-c9c20bbc-0.bin", "size": 675916}]};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 89018176, "index.wasm": 1350802}, "focusCanvas": true, "gdextensionLibs": ["liboverdrive.web.template_release.wasm32.nothreads.wasm"], "godotPoolSize": 4};
 const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
 const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
 let got = 0;
