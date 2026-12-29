@@ -1,0 +1,5 @@
+Personajes: modelos de muestra de VRoid Studio (pixiv), obtenidos de https://github.com/madjin/vrm-samples
+CC0: HairSample_Female, HairSample_Male, Darkness_Shibu, Sakurada_Fumiriya, Victoria_Rubin, Sendagaya_Shino, Vivi.
+AvatarSample_A y AvatarSample_C: condiciones de uso de VRoid (se permite usar, modificar y redistribuir; el copyright no se renuncia)
+https://vroid.pixiv.help/hc/en-us/articles/4402394424089
+Modificados para el juego: texturas reducidas y recoloreadas, accesorios añadidos.
