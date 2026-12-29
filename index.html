@@ -16,6 +16,10 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}but
 header{display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
 .logo{font:800 20px var(--disp);letter-spacing:-.02em;margin-right:auto}.rk{order:4;width:100%;text-align:center;background:#ffffff14;border:1px solid #ffd84d66;border-radius:14px;padding:11px;font-weight:700}
 @media(min-width:720px){.rk{order:0;width:auto;padding:9px 16px}}
+.rk{width:auto!important;display:flex;align-items:center;padding:9px 14px!important}
+.promo{order:4;flex:1 1 0;min-width:0;text-align:center;background:linear-gradient(90deg,#ff4d6d,#c23bd0);color:#fff;border-radius:14px;padding:9px 12px;font-weight:700;font-size:14px;line-height:1.25}
+.promo[hidden]{display:none}
+@media(min-width:720px){.promo{order:0;flex:0 1 250px;font-size:13px}#q{flex:1 1 150px;width:auto}}
 .logo i{font-style:normal;color:var(--sun)}
 #q{order:3;width:100%;background:#ffffff14;border:1px solid #ffffff1f;border-radius:14px;padding:11px 16px}
 #q::placeholder{color:var(--mut)}
@@ -65,7 +69,7 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:34px 0 8px}foot
 </style></head><body>
 <div id="amb"></div>
 <div class="w">
-<header><a class="logo" href="./">mukgames<i>.com</i></a><a class="rk" href="rankings.html">🏆 Rankings</a><input id="q" type="search" placeholder="Busca tu próximo juego" aria-label="Buscar juego"><span id="cta"></span></header>
+<header><a class="logo" href="./">mukgames<i>.com</i></a><a class="rk" href="rankings.html">🏆 Rankings</a><button class="promo" id="promo">¡Regístrate para guardar el progreso de tus juegos!</button><input id="q" type="search" placeholder="Busca tu próximo juego" aria-label="Buscar juego"><span id="cta"></span></header>
 <section class="stage" id="stage" aria-label="Juegos destacados"></section>
 <section id="rec" hidden><h2>Seguir jugando</h2><div class="row"></div></section>
 <nav id="nav" aria-label="Categorías"></nav>
@@ -76,6 +80,8 @@ footer{text-align:center;color:var(--mut);font-size:14px;padding:34px 0 8px}foot
 <script src="config.js"></script><script src="cuenta.js"></script>
 <script>
 MKCuenta.boton(document.getElementById('cta'));
+const promo=document.getElementById('promo'),verPromo=()=>{promo.hidden=!!MKCuenta.nombre()};
+promo.onclick=MKCuenta.registro;addEventListener('mk-cuenta',verPromo);verPromo();
 // Para añadir un juego: una línea más DENTRO de esta lista, antes del "];". Los últimos salen como "Nuevo".
 // Opcional: v:'v/nombre.mp4' pone un vídeo corto en el destacado.
 const G=[
