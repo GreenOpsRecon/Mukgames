@@ -14,7 +14,8 @@ const JUEGOS={
   eclipse:{src:'juegos/eclipse/index.html',claves:['eclipse_profile','eclipse_ajustes']},
   overdrive:{src:'juegos/overdrive/index.html',claves:['overdrive.save']},
   zombies:{src:'juegos/zombies/index.html',claves:['pixelzombies.']},
-  aliendefense:{src:'juegos/alien-defense/index.html',claves:['alien-defense-save']}
+  aliendefense:{src:'juegos/alien-defense/index.html',claves:['alien-defense-save']},
+  penaltis:{src:'juegos/penaltis/index.html',claves:['wpc-save']}
 };
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
 if(!g)location.replace('./');else{
