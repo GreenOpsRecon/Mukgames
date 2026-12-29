@@ -94,7 +94,8 @@ const G=[
 {n:'Anime: ¿Más o Menos?',c:'Trivia',e:'🍥',bg:'linear-gradient(135deg,#ff4f8b,#6d28d9 55%,#06b6d4)',u:'juegos/anime/',d:'Higher or lower de anime con seis categorías y duelo para dos.'},
  {n:'Alien Defense: Galactic War',c:'Estrategia',i:'c/alien-defense.jpg',e:'🛸',bg:'#0b1030',u:'jugar.html?j=aliendefense',d:'Tower defense 3D: 100 niveles en diez mundos, 15 torres evolucionables, 24 especies alienígenas y duelos online o contra la máquina.'},
  {n:'World Penalty Championship',c:'Deportes',i:'c/penaltis.jpg',e:'⚽',bg:'#0e1a38',u:'jugar.html?j=penaltis',d:'Penaltis en 3D con 32 selecciones: Mundial, liga de 11 divisiones, 6 copas y uniformes para desbloquear.'},
-{n:'Waifu Restaurant Tycoon',c:'Gestión',i:'c/waifu.jpg',e:'🍱',bg:'#7a1f3a',u:'jugar.html?j=waifu',d:'Lleva un restaurante japonés en 3D anime con Akari y Yuki: cocina, sirve, contrata y amplía el local.'}];
+{n:'Waifu Restaurant Tycoon',c:'Gestión',i:'c/waifu.jpg',e:'🍱',bg:'#7a1f3a',u:'jugar.html?j=waifu',d:'Lleva un restaurante japonés en 3D anime con Akari y Yuki: cocina, sirve, contrata y amplía el local.'},
+{n:'Zombie Survival',c:'Supervivencia',i:'c/zombie-survival.jpg',e:'🧟',bg:'#1c2433',u:'jugar.html?j=zombiesurvival',d:'Supervivencia top-down por oleadas infinitas: 5 mapas, 13 armas, jefes cada 10 oleadas, base con almacén y checkpoints cada 50.'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

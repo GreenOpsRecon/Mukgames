@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Zombie Survival — Supervivencia por oleadas</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230b0d12'/><rect x='4' y='3' width='8' height='9' fill='%237fa06e'/><rect x='5' y='6' width='2' height='2' fill='%23d9453a'/><rect x='9' y='6' width='2' height='2' fill='%23d9453a'/><rect x='6' y='10' width='4' height='1' fill='%23222'/></svg>" />
+  <script type="module" crossorigin src="./assets/index-CrmYwD3s.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dsk2KzGC.css">
+</head>
+<body>
+  <div id="game"></div>
+  <div id="fx-hurt"></div><div id="fx-lowhp"></div><div id="fx-tint"></div>
+
+  <div id="hud" class="hide">
+    <div class="tl">
+      <div class="bar hp"><i id="hp-fill"></i><span id="hp-txt">100</span><em>VIDA</em></div>
+      <div class="bar st"><i id="st-fill"></i></div>
+      <div class="bar xp"><i id="xp-fill"></i><span id="lv-txt">NV 1</span></div>
+    </div>
+    <div class="tc">
+      <div id="wave-txt">OLEADA 1</div>
+      <div id="wave-sub">—</div>
+      <div id="wave-bar"><i id="wave-fill"></i></div>
+    </div>
+    <div class="tr">
+      <canvas id="mini" width="150" height="112"></canvas>
+      <div id="score-box">
+        <div><em>PUNTOS</em><b id="score-txt">0</b></div>
+        <div><em>TIEMPO</em><b id="time-txt">00:00</b></div>
+        <div><em>BAJAS</em><b id="kills-txt">0</b></div>
+      </div>
+      <div id="combo"></div>
+    </div>
+    <div class="bl" id="res"></div>
+    <div class="br">
+      <div id="weapon-panel">
+        <div class="wname"><img id="w-icon" alt=""><span id="w-name">Pistola</span></div>
+        <div class="ammo"><b id="w-mag">12</b><span>/</span><em id="w-res">48</em></div>
+        <div id="reload-bar"><i id="reload-fill"></i><span id="reload-txt">RECARGANDO</span></div>
+        <div id="slots"></div>
+      </div>
+    </div>
+    <div id="prompt"><div id="prompt-txt"></div><div class="pbar"><i id="prompt-fill"></i></div></div>
+    <div id="buildbar"></div>
+    <div id="toasts"></div>
+    <div id="banner"><h1></h1><p></p></div>
+    <div id="fps"></div>
+    <div id="hitmark"></div>
+    <div class="topbtns">
+      <button class="icon" id="btn-pause" title="Pausa (ESC)">❚❚</button>
+    </div>
+  </div>
+
+  <div id="touch" class="hide">
+    <div id="joy-zone"></div><div id="aim-zone"></div>
+    <div id="joy-base"><i id="joy-knob"></i></div><div id="aim-base"><i id="aim-knob"></i></div>
+    <button class="tbtn" id="tb-reload">R</button>
+    <button class="tbtn" id="tb-use">E</button>
+    <button class="tbtn" id="tb-melee">⚔</button>
+    <button class="tbtn" id="tb-swap">⇄</button>
+    <button class="tbtn" id="tb-heal">✚</button>
+    <button class="tbtn" id="tb-build">▦</button>
+    <button class="tbtn" id="tb-craft">⚒</button>
+    <button class="tbtn" id="tb-inv">▣</button>
+    <button class="tbtn" id="tb-sprint">»</button>
+    <button class="tbtn" id="tb-place">OK</button>
+  </div>
+
+  <div id="rotate-hint">Gira el dispositivo a horizontal para jugar mejor</div>
+
+  <div id="screens">
+    <section class="screen" id="s-menu"></section>
+    <section class="screen hide" id="s-pause"></section>
+    <section class="screen hide" id="s-inv"></section>
+    <section class="screen hide" id="s-stash"></section>
+    <section class="screen hide" id="s-craft"></section>
+    <section class="screen hide" id="s-upgrade"></section>
+    <section class="screen hide" id="s-over"></section>
+    <section class="screen hide" id="s-records"></section>
+    <section class="screen hide" id="s-howto"></section>
+    <section class="screen hide" id="s-settings"></section>
+  </div>
+  <div id="loading"><div class="ltitle">ZOMBIE SURVIVAL</div><div class="lbar"><i id="lfill"></i></div><div id="ltxt">Generando ciudad…</div></div>
+</body>
+</html>
