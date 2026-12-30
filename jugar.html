@@ -19,7 +19,8 @@ const JUEGOS={
   aliendefense:{src:'juegos/alien-defense/index.html',claves:['alien-defense-save']},
   penaltis:{src:'juegos/penaltis/index.html',claves:['wpc-save']},
   waifu:{src:'juegos/waifu/index.html',claves:['sakura-tycoon-v1']},
-  pico:{src:'juegos/pico-prisma/index.html',claves:['pico-prisma:']}
+  pico:{src:'juegos/pico-prisma/index.html',claves:['pico-prisma:']},
+  neongenesis:{src:'juegos/neon-genesis/index.html',claves:['neon-genesis.','ng-']}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
