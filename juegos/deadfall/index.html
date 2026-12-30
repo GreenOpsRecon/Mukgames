@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Project Deadfall</title>
+<meta name="claude:search" content="Juego 3D de supervivencia zombi con cámara cenital en una ciudad valenciana tras la caída de un meteorito. Se explora, se entra en los edificios, se cumplen misiones para dos facciones, se asaltan una base militar y un laboratorio, se reparan y conducen vehículos, se recolecta, se fabrica y se construye libremente una base de dos plantas que los infectados asaltan, con teclado y ratón o controles táctiles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;600&display=swap">
+  <script type="module" crossorigin src="./js/index-CKy9jj-U.js"></script>
+  <link rel="stylesheet" crossorigin href="./js/index-DdnC_777.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+
+<div id="hud">
+  <div id="top-left" class="panel">
+    <div id="street">Catarroja</div>
+    <div class="sub"><span id="zone"></span> <span id="danger"></span></div>
+    <div class="sub" id="clock"></div>
+    <div id="quest" hidden></div>
+  </div>
+  <div id="top-right">
+    <canvas id="minimap" width="220" height="220"></canvas>
+    <div class="row"><button id="build-btn">Obra <kbd>T</kbd></button><button id="bag-btn">Bolsa <kbd>I</kbd></button><button id="map-btn">Mapa <kbd>M</kbd></button><button id="menu-btn">Menú <kbd>Esc</kbd></button><button id="journal-btn">Diario <kbd>J</kbd></button></div>
+    <div class="meter"><span>Amenaza</span><div class="bar threat"><i id="threat"></i></div></div>
+    <div class="sub">Abatidos: <b id="kills">0</b></div>
+  </div>
+  <div id="bottom-left" class="panel">
+    <div class="meter"><span>Salud</span><div class="bar hp"><i id="hp"></i></div></div>
+    <div class="meter"><span>Aguante</span><div class="bar st"><i id="st"></i></div></div>
+    <div class="meter" id="inf-row" hidden><span>Infección</span><div class="bar inf"><i id="inf"></i></div></div>
+    <div class="meter"><span>Hambre</span><div class="bar food"><i id="hunger"></i></div></div>
+    <div class="meter"><span>Sed</span><div class="bar drink"><i id="thirst"></i></div></div>
+    <div class="meter"><span>Descanso</span><div class="bar rest"><i id="energy"></i></div></div>
+    <div class="sub">Vendas: <b id="bandages">0</b> <kbd>H</kbd> · <kbd>V</kbd> comer · <kbd>B</kbd> beber</div>
+    <div class="sub"><span id="weight"></span> <b id="status"></b></div>
+  </div>
+  <div id="bottom-right" class="panel">
+    <div id="ammo"></div>
+    <div class="sub" id="wname"></div>
+  </div>
+  <div id="slots"></div>
+  <div id="prompt" hidden></div>
+  <div id="sleep" hidden>Durmiendo…</div>
+  <aside id="bag" hidden></aside>
+  <section id="build" hidden></section>
+  <div id="toasts"></div>
+  <div id="cross" hidden></div>
+</div>
+
+<div id="touch">
+  <div id="stick-move" class="stick"><i></i></div>
+  <div id="stick-aim" class="stick"><i></i></div>
+  <div id="buttons">
+    <button data-key="Attack">Atacar</button><button data-key="KeyE">Usar</button><button data-key="KeyR">Recargar</button>
+    <button data-key="KeyC">Agachar</button><button data-key="KeyH">Vendar</button><button data-key="KeyF">Luz</button><button data-key="KeyQ">Arma</button><button data-key="KeyV">Comer</button><button data-key="KeyB">Beber</button><button id="alt-btn" data-key="KeyG" hidden>Recoger saco</button>
+  </div>
+</div>
+
+<section id="story" hidden></section>
+
+<section id="loading" class="screen">
+  <h1>PROJECT <em>DEADFALL</em></h1>
+  <div class="bar load"><i id="load-bar"></i></div>
+  <p id="load-text">Cargando recursos…</p>
+</section>
+
+<section id="title" class="screen side" hidden>
+  <div class="card">
+    <h1>PROJECT <em>DEADFALL</em></h1>
+    <p>El meteorito cayó en la huerta, al sur de Catarroja. Lo que trajo ya está en el agua.</p>
+    <label>Nombre del exmarine <input id="pname" maxlength="16" value="Vega" autocomplete="off"></label>
+    <div id="looks"></div>
+    <button id="continue" class="big" hidden>Continuar</button>
+    <button id="new" class="big">Comenzar</button>
+    <p class="help"><b>WASD</b> mover · <b>ratón</b> apuntar · <b>clic</b> atacar · <b>clic derecho</b> precisión · <b>Mayús</b> correr · <b>C</b> sigilo · <b>E</b> registrar · <b>R</b> recargar · <b>H</b> vendar · <b>F</b> linterna · <b>1–8 / rueda</b> armas · <b>I</b> mochila · <b>K</b> fabricar · <b>V</b> comer · <b>B</b> beber · <b>T</b> construir · <b>J</b> diario · al volante: <b>W/S</b> acelerar y frenar, <b>A/D</b> girar, <b>E</b> bajar, <b>G</b> remolcar · <b>M</b> mapa · <b>Z/X</b> zoom</p>
+    <p class="credit">Cartografía © colaboradores de OpenStreetMap (ODbL), © Instituto Geográfico Nacional (CC BY 4.0) y Overture Maps; puntos de interés con datos de Meta, Microsoft, BrightQuery, Uberall (CDLA 2.0) y Foursquare (Apache 2.0). Modelos y texturas CC0: Poly Haven, Quaternius, MakeHuman.</p>
+  </div>
+</section>
+
+<section id="pause" class="screen" hidden>
+  <div class="card">
+    <h2>Pausa</h2>
+    <button id="resume" class="big">Volver al juego</button>
+    <button id="save" class="big">Guardar partida</button>
+    <button id="load" class="big">Cargar último guardado</button>
+    <label>Volumen <input id="volume" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+    <label><input id="shadows" type="checkbox" checked> Sombras</label>
+    <label>Resolución <select id="scale"><option value="1">Alta</option><option value="0.75">Media</option><option value="0.5">Baja</option></select></label>
+    <p class="help">Se guarda solo cada 20 segundos, en este navegador.</p>
+  </div>
+</section>
+
+<section id="map" class="screen" hidden>
+  <div class="mapwrap"><canvas id="fullmap"></canvas></div>
+  <div id="legend"></div>
+  <p class="help">Pulsa el mapa para marcar un destino.</p>
+  <button id="map-close">Cerrar</button>
+</section>
+
+<section id="death" class="screen" hidden>
+  <div class="card"><h2>Has caído</h2><p id="death-stats"></p><button id="respawn" class="big">Volver al último guardado</button></div>
+</section>
+
+</body>
+</html>
