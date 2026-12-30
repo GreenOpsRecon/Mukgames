@@ -24,19 +24,19 @@ header{display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
 #q{order:3;width:100%;background:#ffffff14;border:1px solid #ffffff1f;border-radius:14px;padding:11px 16px}
 #q::placeholder{color:var(--mut)}
 @media(min-width:720px){#q{order:0;width:280px}}
-.stage{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/5;background:var(--surf);touch-action:pan-y}
-@media(min-width:720px){.stage{aspect-ratio:21/9}}
+.stage{display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:var(--surf);touch-action:pan-y}
+.media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0c0620}
 .stage .m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:drift 6.5s linear both}
-@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.12)}}
-.stage:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#120a2af2 8%,#120a2a99 32%,transparent 62%)}
-.info{position:absolute;z-index:2;left:18px;right:18px;bottom:18px;max-width:560px}
-.info h1{font:800 clamp(28px,7.4vw,52px)/1.04 var(--disp);letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}
-.info p{color:#e4defa;margin:10px 0 14px;max-width:52ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.go{display:inline-block;background:var(--play);color:#fff;font:800 17px var(--disp);border-radius:16px;padding:15px 30px;box-shadow:0 10px 30px -8px var(--play)}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.03)}}
+.info{padding:14px 18px 18px;min-width:0}
+.info h1{font:800 clamp(21px,5.4vw,34px)/1.1 var(--disp);letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}
+.info p{color:#e4defa;margin:8px 0 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:720px){.stage{flex-direction:row;align-items:stretch}.media{flex:0 0 62%}.info{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.info p{-webkit-line-clamp:4}}
+.go{display:inline-block;background:var(--play);color:#fff;font:800 17px var(--disp);border-radius:16px;padding:14px 28px;box-shadow:0 10px 30px -8px var(--play)}
 .go:active{transform:scale(.96)}
-.bars{position:absolute;z-index:3;top:12px;left:14px;right:14px;display:flex;gap:5px}
-.bars button{flex:1;height:18px;position:relative}
-.bars button:before,.bars button span{content:"";position:absolute;left:0;top:7px;height:4px;width:100%;border-radius:4px;background:#ffffff55}
+.bars{position:absolute;z-index:3;top:8px;left:12px;right:12px;display:flex;gap:3px}
+.bars button{flex:1;height:18px;position:relative;min-width:0}
+.bars button:before,.bars button span{content:"";position:absolute;left:0;top:7px;height:4px;width:100%;border-radius:4px;background:#ffffff66;box-shadow:0 0 3px #0008}
 .bars button span{background:#fff;width:0}
 .bars .done span{width:100%}.bars .on span{animation:fill 6s linear forwards}
 .stage.hold .bars .on span,.stage.hold .m{animation-play-state:paused}
@@ -44,24 +44,22 @@ header{display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
 h2{font:600 19px var(--disp);letter-spacing:-.02em;margin:28px 0 12px}
 .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
 .row a{flex:0 0 150px;scroll-snap-align:start;font-weight:700;font-size:14px;line-height:1.25}
-.row .th{aspect-ratio:16/10;border-radius:16px;margin-bottom:8px;background:var(--bg);overflow:hidden;position:relative;display:grid;place-items:center;font-size:40px}
+.row .th{aspect-ratio:16/9;border-radius:16px;margin-bottom:8px;background:var(--bg);overflow:hidden;position:relative;display:grid;place-items:center;font-size:40px}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 14px;margin:18px -14px 2px;background:#120a2ae8;backdrop-filter:blur(10px)}
 nav button{flex:none;border-radius:12px;padding:9px 15px;background:#ffffff12;font-weight:600}
 nav button[aria-pressed=true]{background:var(--ink);color:var(--base)}
-#grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:190px;grid-auto-flow:dense;gap:10px}
-@media(min-width:720px){#grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:210px;gap:14px}}
-.t{position:relative;border-radius:20px;overflow:hidden;background:var(--bg);isolation:isolate}
-.t.big{grid-column:span 2;grid-row:span 2}.t.wide{grid-column:span 2}
-.t>a{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
-.t .em{position:absolute;inset:0 0 30%;display:grid;place-items:center;font-size:64px;z-index:-2}
-.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .35s}
-.t>a:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0c0620f5,#0c062000 68%);z-index:-1}
-.t:hover img,.t>a:active~img{transform:scale(1.08)}
-.t b{font:600 14px/1.2 var(--disp);letter-spacing:-.02em;overflow-wrap:anywhere}.t.big b{font-size:clamp(19px,4.6vw,30px)}
-.t small{color:var(--mut);font-size:13px;margin-top:3px}
-.new{position:absolute;top:10px;left:10px;background:var(--sun);color:#1c1147;font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;pointer-events:none}
-.fav{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;background:#0c0620aa;font-size:19px;line-height:1;z-index:1}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px 10px}
+@media(min-width:720px){#grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 14px}}
+.t{position:relative;min-width:0}
+.t>a{display:block}
+.t .th{display:grid;place-items:center;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--bg);margin-bottom:8px;font-size:48px}
+.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.t:hover img{transform:scale(1.05)}
+.t b{display:block;font:600 13px/1.3 var(--disp);letter-spacing:-.02em;overflow-wrap:anywhere}
+.t small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.new{position:absolute;top:8px;left:8px;background:var(--sun);color:#1c1147;font-weight:700;font-size:12px;border-radius:8px;padding:3px 8px;pointer-events:none}
+.fav{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;background:#0c0620aa;font-size:17px;line-height:1;z-index:1}
 .fav[aria-pressed=true]{color:var(--play)}
 #rand{position:fixed;z-index:6;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--sun);color:#1c1147;font:800 15px var(--disp);border-radius:40px;padding:15px 24px;box-shadow:0 12px 30px #000a;white-space:nowrap}
 footer{text-align:center;color:var(--mut);font-size:14px;padding:34px 0 8px}footer a{display:block;margin-top:8px;text-decoration:underline}
@@ -88,10 +86,10 @@ const G=[
 {n:'Vengeful Ancestral Demons',v:'v/vad.mp4',c:'RPG',i:'c/rpg.jpg',e:'⚔️',bg:'#3b2a6b',u:'jugar.html?j=vad',d:'RPG en 2D con clases, misiones, jefes elementales y sets de armas y armaduras.'},
 {n:'PROJECT ECLIPSE',v:'v/eclipse.mp4',c:'Acción',i:'c/eclipse.png',e:'🚀',bg:'#0b1030',u:'jugar.html?j=eclipse',d:'RPG de acción de ciencia ficción en pixel art, con tu nave como base.'},
 {n:'Alien Tamer',c:'Criaturas',i:'c/alien.jpg',e:'👽',bg:'#14645a',u:'jugar.html?j=alien',d:'Incuba huevos, combina ADN de 54 especies y lucha por turnos.'},
-{n:'Overdrive',v:'v/overdrive.mp4',c:'Coches',i:'c/overdrive.jpg',e:'🏎️',bg:'#c2410c',u:'jugar.html?j=overdrive',d:'Conducción 3D en mundo abierto, con garaje, taller, misiones, noche y lluvia.'},
+{n:'Overdrive',p:'50% 68%',v:'v/overdrive.mp4',c:'Coches',i:'c/overdrive.jpg',e:'🏎️',bg:'#c2410c',u:'jugar.html?j=overdrive',d:'Conducción 3D en mundo abierto, con garaje, taller, misiones, noche y lluvia.'},
 {n:'GREEN OPS: RECON',c:'Gestión',i:'c/greenops.jpg',e:'🏙️',bg:'#1f4d2b',a:1,u:'jugar.html?j=greenops',d:'Idle de cultivo y negocios turbios: conquista distritos hasta llegar a Don Vito.'},
-{n:'Pixel Zombies: Pisos Infinitos',c:'Supervivencia',i:'c/zombies.jpg',e:'🧟',bg:'#2a2442',u:'jugar.html?j=zombies',d:'FPS en pixel art contra hordas de zombis: diez mapas rotativos, armas, mejoras y jefes cada diez pisos.'},
-{n:'Anime: ¿Más o Menos?',c:'Trivia',e:'🍥',bg:'linear-gradient(135deg,#ff4f8b,#6d28d9 55%,#06b6d4)',u:'juegos/anime/',d:'Higher or lower de anime con seis categorías y duelo para dos.'},
+{n:'Pixel Zombies: Pisos Infinitos',p:'50% 100%',c:'Supervivencia',i:'c/zombies.jpg',e:'🧟',bg:'#2a2442',u:'jugar.html?j=zombies',d:'FPS en pixel art contra hordas de zombis: diez mapas rotativos, armas, mejoras y jefes cada diez pisos.'},
+{n:'Anime: ¿Más o Menos?',c:'Trivia',i:'c/anime.jpg',e:'🍥',bg:'linear-gradient(135deg,#ff4f8b,#6d28d9 55%,#06b6d4)',u:'juegos/anime/',d:'Higher or lower de anime con seis categorías y duelo para dos.'},
  {n:'Alien Defense: Galactic War',c:'Estrategia',i:'c/alien-defense.jpg',e:'🛸',bg:'#0b1030',u:'jugar.html?j=aliendefense',d:'Tower defense 3D: 100 niveles en diez mundos, 15 torres evolucionables, 24 especies alienígenas y duelos online o contra la máquina.'},
  {n:'World Penalty Championship',c:'Deportes',i:'c/penaltis.jpg',e:'⚽',bg:'#0e1a38',u:'jugar.html?j=penaltis',d:'Penaltis en 3D con 32 selecciones: Mundial, liga de 11 divisiones, 6 copas y uniformes para desbloquear.'},
 {n:'Waifu Restaurant Tycoon',c:'Gestión',i:'c/waifu.jpg',e:'🍱',bg:'#7a1f3a',u:'jugar.html?j=waifu',d:'Lleva un restaurante japonés en 3D anime con Akari y Yuki: cocina, sirve, contrata y amplía el local.'},
@@ -110,7 +108,7 @@ const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const nuevos=new Set(G.slice(-3).map(g=>g.u));
 const color=g=>(g.bg.match(/#[0-9a-f]{6}/i)||['#6d3bff'])[0];
 const vivo=c=>'hsl(from '+c+' h 85% 48%)';
-const img=(g,cls)=>g.i?`<img ${cls||''} src="${g.i}" alt="" loading="lazy" onerror="this.remove()">`:'';
+const img=(g,cls)=>g.i?`<img ${cls||''} src="${g.i}" alt="" loading="lazy" onerror="this.remove()"${g.p?` style="object-position:${g.p}"`:''}>`:'';
 let cat='Todos',hi=0,timer,hold=false,visto=true;
 
 // Destacado: rota solo, se pausa al tocar o al salir de la pantalla. Sin juegos +18.
@@ -118,7 +116,7 @@ const dest=[...G].reverse().filter(g=>!g.a&&!g.w&&(g.i||g.v));
 function hero(i){
  hi=(i+dest.length)%dest.length;const g=dest[hi];
  const media=g.v&&!calma?`<video class="m" src="${g.v}" poster="${g.i||''}" autoplay muted loop playsinline></video>`:img(g,'class="m"').replace(' loading="lazy"','');
- stage.innerHTML=`${media}<div class="bars">${dest.map((d,k)=>`<button aria-label="Ver ${d.n}" class="${k<hi?'done':k===hi?'on':''}"><span></span></button>`).join('')}</div><div class="info"><h1>${g.n}</h1><p>${g.d}</p><a class="go" href="${g.u}">Jugar ahora</a></div>`;
+ stage.innerHTML=`<div class="media">${media}<div class="bars">${dest.map((d,k)=>`<button aria-label="Ver ${d.n}" class="${k<hi?'done':k===hi?'on':''}"><span></span></button>`).join('')}</div></div><div class="info"><h1>${g.n}</h1><p>${g.d}</p><a class="go" href="${g.u}">Jugar ahora</a></div>`;
  stage.querySelectorAll('.bars button').forEach((b,k)=>b.onclick=()=>hero(k));
  $('amb').style.setProperty('--glow',color(g));$('amb').style.setProperty('--glow',CSS.supports('color','hsl(from red h s l)')?vivo(color(g)):color(g));
  const bar=stage.querySelector('.bars .on span');if(!calma)bar.onanimationend=()=>hero(hi+1);
@@ -139,8 +137,7 @@ function show(){
  const t=q.value.trim().toLowerCase(),f=lee('mk-favs');
  const l=G.filter(g=>(cat==='Todos'||(cat==='Favoritos'?f.includes(g.u):g.c===cat))&&g.n.toLowerCase().includes(t))
   .sort((a,b)=>f.includes(b.u)-f.includes(a.u));
- grid.innerHTML=l.map((g,k)=>{const s=k%7===0&&l.length>2?'big':k%7===5||k%7===6?'wide':'';
-  return `<article class="t ${s}" style="--bg:${g.bg}">${g.i?'':`<span class="em">${g.e}</span>`}<a ${g.w?'':`href="${g.u}"`}>${img(g)}<b>${g.n}</b><small>${g.w||g.c+(g.a?' +18':'')}</small></a>${nuevos.has(g.u)?'<span class="new">Nuevo</span>':''}<button class="fav" data-u="${g.u}" aria-pressed="${f.includes(g.u)}" aria-label="Favorito: ${g.n}">${f.includes(g.u)?'♥':'♡'}</button></article>`}).join('')
+ grid.innerHTML=l.map(g=>`<article class="t"><a ${g.w?'':`href="${g.u}"`}><span class="th" style="--bg:${g.bg}">${g.i?'':g.e}${img(g)}</span><b>${g.n}</b><small>${g.w||g.c+(g.a?' +18':'')}</small></a>${nuevos.has(g.u)?'<span class="new">Nuevo</span>':''}<button class="fav" data-u="${g.u}" aria-pressed="${f.includes(g.u)}" aria-label="Favorito: ${g.n}">${f.includes(g.u)?'♥':'♡'}</button></article>`).join('')
   ||`<p style="grid-column:1/-1">${cat==='Favoritos'?'Toca el corazón de un juego para guardarlo aquí.':'No hay juegos con ese nombre.'}</p>`;
 }
 function draw(){

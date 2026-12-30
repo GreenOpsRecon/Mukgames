@@ -10,10 +10,10 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:po
 main{max-width:640px;margin:auto;padding:14px 14px 60px}
 header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header>a{margin-right:auto;background:#ffffff14;border-radius:14px;padding:9px 14px;font-weight:700}
 h1{font:800 34px/1.1 Unbounded,system-ui,sans-serif;letter-spacing:-.03em;margin:22px 0 16px}
-#juegos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#juegos button{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#221548;display:flex;align-items:flex-end;text-align:left;padding:8px;font-weight:700;font-size:13px;line-height:1.15;isolation:isolate;border:3px solid transparent}
-#juegos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-#juegos button:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0c0620f2,#0c062033);z-index:-1}
+#juegos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start}
+#juegos button{min-width:0;border-radius:14px;overflow:hidden;background:#221548;text-align:left;font-weight:700;font-size:12px;line-height:1.2;border:3px solid transparent;display:flex;flex-direction:column;align-self:stretch}
+#juegos img{width:100%;aspect-ratio:16/9;object-fit:cover}
+#juegos span{padding:6px 7px;overflow-wrap:anywhere}
 #juegos button[aria-pressed=true]{border-color:#ffd84d}
 h2{font:600 20px Unbounded,system-ui,sans-serif;margin:28px 0 4px}
 #como{color:#b7aedd;margin-bottom:12px}
@@ -49,11 +49,16 @@ const J=[
 ['enjambre','Enjambre Nebular','enjambre-nebular.jpg','Nivel más alto superado; a igualdad, más estrellas.'],
 ['snake','Snake','snake.jpg','Mejor puntuación en una partida.'],
 ['plumo','Plumo: Islas del Cielo','plumo.jpg','Mejor puntuación en una partida.'],
-['anime','Anime: ¿Más o Menos?','','Mejor puntuación en cualquier modo.']];
+['zombiesurvival','Zombie Survival','zombie-survival.jpg','Oleada más alta; a igualdad, más puntos.'],
+['kirinarena','Kirin Arena','kirin-arena.jpg','Mejor puntuación contra la máquina; a igualdad, más victorias.'],
+['pico','Pico y el Prisma Roto','pico-prisma.jpg','Niveles completados; a igualdad, más puntos.'],
+['neongenesis','Neon Genesis','neon-genesis.jpg','Oleadas superadas en la arena.'],
+['neonrhythm','Neon Rhythm','neon-rhythm.jpg','Suma de tus mejores puntuaciones.'],
+['anime','Anime: ¿Más o Menos?','anime.jpg','Mejor puntuación en cualquier modo.']];
 const $=id=>document.getElementById(id);
 MKCuenta.boton($('cta'));
 let id=new URLSearchParams(location.search).get('j');if(!J.some(g=>g[0]===id))id='vad';
-$('juegos').innerHTML=J.map(g=>`<button data-j="${g[0]}">${g[2]?`<img src="c/${g[2]}" alt="" loading="lazy">`:''}${g[1]}</button>`).join('');
+$('juegos').innerHTML=J.map(g=>`<button data-j="${g[0]}">${g[2]?`<img src="c/${g[2]}" alt="" loading="lazy"${g[0]==='zombies'?' style="object-position:50% 100%"':g[0]==='overdrive'?' style="object-position:50% 68%"':''}>`:''}<span>${g[1]}</span></button>`).join('');
 async function ver(){
  const g=J.find(x=>x[0]===id),pedido=id;
  document.querySelectorAll('#juegos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j===id));
