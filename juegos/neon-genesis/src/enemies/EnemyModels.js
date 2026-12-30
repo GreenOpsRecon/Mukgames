@@ -130,11 +130,12 @@ export function makeCivilian(seed = 1, opts = {}) {
 
 // ---------- Robots con esqueleto y animaciones reales (RobotExpressive.glb, CC0, Tomás Laulhé / Quaternius) ----------
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { ASSETS } from '../render/Assets.js';
 let robotGltf = null;
 export async function preloadRobot() {
-  try { robotGltf = await new GLTFLoader().loadAsync('assets/models/RobotExpressive.glb'); } catch (e) { console.warn('Robot GLB no disponible, se usan modelos procedurales', e); }
+  try { robotGltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('assets/models/RobotExpressive.glb'); } catch (e) { console.warn('Robot GLB no disponible, se usan modelos procedurales', e); }
 }
 function robotModel({ height, tint, glowC, radius, timeScale = 1, extras = null }) {
   const gl = skClone(robotGltf.scene); const root = new THREE.Group(); root.add(gl);
@@ -155,7 +156,7 @@ function robotModel({ height, tint, glowC, radius, timeScale = 1, extras = null 
   let cur = null; const play = (name, fade = 0.2, ts = 1) => { const a = acts[name]; if (!a || cur === a) { if (a) a.timeScale = ts * timeScale; return; } a.reset().fadeIn(fade).play(); a.timeScale = ts * timeScale; if (cur) cur.fadeOut(fade); cur = a; };
   play('Idle');
   const follow = extras ? extras(root, gl, height, glowC) : [];
-  const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+  const _v = new THREE.Vector3(), _q = new THREE.Quaternion(); let tt = 0;
   return { root, radius, height, center: height * 0.5,
     animate(dt, e) {
       const sp = e.speedNow || 0;
@@ -163,14 +164,14 @@ function robotModel({ height, tint, glowC, radius, timeScale = 1, extras = null 
       else if (e.pose === 'aim') play('Idle', 0.2);
       else if (sp > 4) play('Running', 0.15, Math.min(1.6, sp / 6)); else if (sp > 0.6) play('Walking', 0.2, Math.min(1.5, sp / 2.2)); else play('Idle', 0.25);
       mixer.update(dt);
-      if (follow.length) { root.updateMatrixWorld(true); for (const f of follow) { f.bone.getWorldPosition(_v); f.bone.getWorldQuaternion(_q); f.obj.position.copy(root.worldToLocal(_v.clone().add(f.off.clone().applyQuaternion(_q)))); if (f.spin) f.obj.rotation.z += dt * f.spin; } }
+      if (follow.length) { tt += dt; root.updateMatrixWorld(true); for (const f of follow) { f.bone.getWorldPosition(_v); f.bone.getWorldQuaternion(_q); f.obj.position.copy(root.worldToLocal(_v.clone().add(f.off.clone().applyQuaternion(_q)))); if (f.orbit) { const a = tt * f.orbit.speed + f.orbit.phase; f.obj.position.x += Math.cos(a) * f.orbit.r; f.obj.position.z += Math.sin(a) * f.orbit.r; f.obj.position.y += Math.sin(a * 1.7) * 0.08; } if (f.spin) f.obj.rotation.z += dt * f.spin; if (f.pulse) { const k = 1 + Math.sin(tt * f.pulse) * 0.12; f.obj.scale.setScalar(k); } } }
     } };
 }
 export function applyRobotModels() {
   if (!robotGltf) return;
-  ENEMY_MODELS.mech = () => robotModel({ height: 3.0, tint: 0xff7a3d, glowC: 0xff7a3d, radius: 1.0, timeScale: 0.85 });
-  ENEMY_MODELS.soldier = () => robotModel({ height: 1.85, tint: 0x5a4a9a, glowC: 0xff3b4a, radius: 0.45 });
-  ENEMY_MODELS.assassin = () => robotModel({ height: 1.7, tint: 0x3a1a5a, glowC: 0xb04bff, radius: 0.4, timeScale: 1.25 });
+  ENEMY_MODELS.mech = () => robotModel({ height: 3.0, tint: 0xff7a3d, glowC: 0xff7a3d, radius: 1.0, timeScale: 0.85, extras: mechExtras });
+  ENEMY_MODELS.soldier = () => robotModel({ height: 1.85, tint: 0x5a4a9a, glowC: 0xff3b4a, radius: 0.45, extras: soldierExtras });
+  ENEMY_MODELS.assassin = () => robotModel({ height: 1.7, tint: 0x3a1a5a, glowC: 0xb04bff, radius: 0.4, timeScale: 1.25, extras: assassinExtras });
 }
 
 const toon = (obj, { tint, glow = 0, rim = 0xff5a3d, lumMul = 1 }) => obj.traverse((o) => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false; const m0 = o.material; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
@@ -216,18 +217,80 @@ function droneModel() {
   const eye = mk(new THREE.SphereGeometry(0.1, 10, 8), neonMat(0xff3030, 3), { outline: 0 }); eye.position.set(0, 0.05, 0.62); root.add(eye);
   return { root, radius: 0.62, height: 1.1, center: 0.0, animate(dt, e, t) { ring.rotation.z += dt * 2.2; gl.rotation.z = Math.sin(t * 2) * 0.08 + e.bank * 0.4; gl.position.y = -0.55 + Math.sin(t * 3) * 0.04; } };
 }
+function mkAdd(root, gl, out) { return (o, bone, off, extra = {}) => { root.add(o); const b = gl.getObjectByName(bone); if (b) out.push({ obj: o, bone: b, off: new THREE.Vector3(...off), ...extra }); }; }
+function mechExtras(root, gl, h, glowC) {
+  const out = []; const add = mkAdd(root, gl, out); const u = h / 3.0; const dark = toonMat({ color: 0x24182a, rim: glowC, rimStrength: 0.8 }), hot = neonMat(glowC, 2.8);
+  const core = mk(new THREE.SphereGeometry(0.22 * u, 12, 10), hot, { outline: 0 }); add(core, 'Torso', [0, 0.05 * u, 0.62 * u], { pulse: 4 });
+  const cring = mk(new THREE.TorusGeometry(0.36 * u, 0.04 * u, 6, 20), neonMat(0xffffff, 2), { outline: 0 }); add(cring, 'Torso', [0, 0.05 * u, 0.6 * u], { spin: 3 });
+  for (const [side, b] of [[1, 'Shoulder.L'], [-1, 'Shoulder.R']]) { const pd = mk(new THREE.BoxGeometry(0.62 * u, 0.4 * u, 0.8 * u), dark, { outline: 0.02 }); add(pd, b, [side * 0.34 * u, 0.3 * u, 0]); const cn = mk(new THREE.CylinderGeometry(0.1 * u, 0.13 * u, 0.9 * u, 8), dark, { outline: 0.02 }); cn.rotation.x = Math.PI / 2; add(cn, b, [side * 0.34 * u, 0.62 * u, 0.55 * u]); const tp = mk(new THREE.SphereGeometry(0.08 * u, 8, 6), hot, { outline: 0 }); add(tp, b, [side * 0.34 * u, 0.62 * u, 1.0 * u], { pulse: 5 }); }
+  for (const side of [-1, 1]) { const ex = mk(new THREE.CylinderGeometry(0.1 * u, 0.13 * u, 0.7 * u, 8), dark, { outline: 0.02 }); add(ex, 'Torso', [side * 0.3 * u, 0.45 * u, -0.5 * u]); const fl = mk(new THREE.ConeGeometry(0.09 * u, 0.4 * u, 6), hot, { outline: 0 }); fl.rotation.x = Math.PI; add(fl, 'Torso', [side * 0.3 * u, 0.95 * u, -0.5 * u], { pulse: 14 }); }
+  const horn = mk(new THREE.ConeGeometry(0.07 * u, 0.5 * u, 5), dark, { outline: 0.02 }); add(horn, 'Head', [0, 0.85 * u, 0.1 * u]);
+  return out;
+}
+function soldierExtras(root, gl, h, glowC) {
+  const out = []; const add = mkAdd(root, gl, out); const u = h / 1.85; const dark = toonMat({ color: 0x15122a, rim: glowC, rimStrength: 0.9 }), hot = neonMat(glowC, 3);
+  const gun = new THREE.Group(); gun.add(mk(new THREE.BoxGeometry(0.1 * u, 0.16 * u, 0.7 * u), dark, { outline: 0.02 })); const brl = mk(new THREE.CylinderGeometry(0.028 * u, 0.028 * u, 0.4 * u, 6), dark, { outline: 0.01 }); brl.rotation.x = Math.PI / 2; brl.position.z = 0.5 * u; gun.add(brl);
+  const sl = mk(new THREE.BoxGeometry(0.02 * u, 0.02 * u, 0.5 * u), hot, { outline: 0 }); sl.position.y = 0.09 * u; gun.add(sl); add(gun, 'Hand.R', [0, 0, 0.28 * u]);
+  const hel = mk(new THREE.BoxGeometry(0.5 * u, 0.1 * u, 0.62 * u), dark, { outline: 0.02 }); add(hel, 'Head', [0, 0.55 * u, 0]);
+  const vis = mk(new THREE.BoxGeometry(0.46 * u, 0.07 * u, 0.04 * u), hot, { outline: 0 }); add(vis, 'Head', [0, 0.18 * u, 0.5 * u], { pulse: 3 });
+  for (const [side, b] of [[1, 'Shoulder.L'], [-1, 'Shoulder.R']]) { const pd = mk(new THREE.BoxGeometry(0.34 * u, 0.2 * u, 0.4 * u), dark, { outline: 0.02 }); add(pd, b, [side * 0.22 * u, 0.2 * u, 0]); }
+  const pk = mk(new THREE.BoxGeometry(0.4 * u, 0.5 * u, 0.22 * u), dark, { outline: 0.02 }); add(pk, 'Torso', [0, 0.15 * u, -0.42 * u]);
+  return out;
+}
+function assassinExtras(root, gl, h, glowC) {
+  const out = []; const add = mkAdd(root, gl, out); const u = h / 1.7; const dark = toonMat({ color: 0x0f0820, rim: glowC, rimStrength: 1 }), hot = neonMat(glowC, 3.2);
+  for (const b of ['Hand.R', 'Hand.L']) { const bl = mk(new THREE.BoxGeometry(0.04 * u, 0.07 * u, 0.9 * u), hot, { outline: 0 }); add(bl, b, [0, 0, 0.5 * u]); const hl = mk(new THREE.BoxGeometry(0.09 * u, 0.12 * u, 0.12 * u), dark, { outline: 0.01 }); add(hl, b, [0, 0, 0.08 * u]); }
+  const scarf = mk(new THREE.BoxGeometry(0.46 * u, 0.12 * u, 0.5 * u), toonMat({ color: 0x2a0a40, rim: glowC, rimStrength: 1 }), { outline: 0.015 }); add(scarf, 'Neck', [0, 0.02 * u, 0]);
+  const tail = mk(new THREE.BoxGeometry(0.16 * u, 0.9 * u, 0.04 * u), toonMat({ color: 0x2a0a40, rim: glowC, rimStrength: 1 }), { outline: 0.01 }); add(tail, 'Neck', [0, -0.5 * u, -0.34 * u], { pulse: 2 });
+  const mask = mk(new THREE.BoxGeometry(0.42 * u, 0.06 * u, 0.04 * u), hot, { outline: 0 }); add(mask, 'Head', [0, 0.16 * u, 0.5 * u], { pulse: 4 });
+  for (const side of [-1, 1]) { const horn = mk(new THREE.ConeGeometry(0.05 * u, 0.4 * u, 5), dark, { outline: 0.015 }); horn.rotation.z = side * -0.5; add(horn, 'Head', [side * 0.3 * u, 0.6 * u, -0.05 * u]); }
+  return out;
+}
 function shieldExtras(root, gl, h, glowC) {
-  const out = []; const u = h / 2.3; const plate = mk(new THREE.CylinderGeometry(0.95 * u, 0.95 * u, 0.1 * u, 6), toonMat({ color: 0x1c2f55, emissive: 0x3a7aff, ei: 0.8, rim: 0x9fd8ff, rimStrength: 1 }), { outline: 0.02 }); plate.rotation.x = Math.PI / 2;
-  const ring = mk(new THREE.TorusGeometry(0.85 * u, 0.04 * u, 6, 6), neonMat(0x9fd8ff, 2.4), { outline: 0 }); ring.rotation.x = Math.PI / 2; plate.add(ring);
-  const holder = new THREE.Group(); holder.add(plate); root.add(holder); const b = gl.getObjectByName('Torso'); if (b) out.push({ obj: holder, bone: b, off: new THREE.Vector3(0, 0.1 * u, 1.05 * u) }); return out;
+  const out = []; const u = h / 2.3; const add = (o, bone, off, extra = {}) => { root.add(o); const b = gl.getObjectByName(bone); if (b) out.push({ obj: o, bone: b, off: new THREE.Vector3(...off), ...extra }); };
+  const steel = toonMat({ color: 0x20345c, rim: 0x9fd8ff, rimStrength: 0.9 }), hot = neonMat(0x9fd8ff, 2.6);
+  // escudo hexagonal de energía: marco + panel translúcido + nervios
+  const holder = new THREE.Group();
+  const frame = mk(new THREE.TorusGeometry(0.98 * u, 0.09 * u, 6, 6), steel, { outline: 0.02 }); holder.add(frame);
+  const pane = mk(new THREE.CircleGeometry(0.92 * u, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x5aa8ff).multiplyScalar(1.4), transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }), { outline: 0 }); holder.add(pane);
+  for (let i = 0; i < 3; i++) { const rib = mk(new THREE.BoxGeometry(1.84 * u, 0.035 * u, 0.03 * u), hot, { outline: 0 }); rib.rotation.z = i * Math.PI / 3; holder.add(rib); }
+  const boss = mk(new THREE.SphereGeometry(0.16 * u, 10, 8), hot, { outline: 0 }); boss.position.z = 0.05 * u; holder.add(boss);
+  holder.rotation.z = Math.PI / 6; const wrap = new THREE.Group(); wrap.add(holder); add(wrap, 'Torso', [0, 0.1 * u, 1.1 * u], { pulse: 3 });
+  // hombreras pesadas y cresta
+  for (const [side, b] of [[1, 'Shoulder.L'], [-1, 'Shoulder.R']]) { const pd = mk(new THREE.BoxGeometry(0.62 * u, 0.34 * u, 0.7 * u), steel, { outline: 0.02 }); add(pd, b, [side * 0.3 * u, 0.28 * u, 0]); const st = mk(new THREE.BoxGeometry(0.5 * u, 0.05 * u, 0.04 * u), hot, { outline: 0 }); add(st, b, [side * 0.3 * u, 0.28 * u, 0.36 * u]); }
+  const crest = mk(new THREE.BoxGeometry(0.07 * u, 0.3 * u, 0.7 * u), steel, { outline: 0.02 }); add(crest, 'Head', [0, 0.78 * u, 0]);
+  return out;
 }
 function sniperExtras(root, gl, h, glowC) {
-  const out = []; const u = h / 1.95; const rifle = mk(new THREE.BoxGeometry(0.1 * u, 0.12 * u, 1.5 * u), toonMat({ color: 0x14202e, rim: glowC, rimStrength: 0.8 }), { outline: 0.02 }); const sc = mk(new THREE.BoxGeometry(0.04 * u, 0.04 * u, 0.3 * u), neonMat(0xff3050, 3), { outline: 0 }); sc.position.set(0, 0.09 * u, 0.4 * u); rifle.add(sc);
-  const b = gl.getObjectByName('Hand.R') || gl.getObjectByName('LowerArm.R'); root.add(rifle); if (b) out.push({ obj: rifle, bone: b, off: new THREE.Vector3(0, 0, 0.35 * u) }); return out;
+  const out = []; const u = h / 1.95; const add = (o, bone, off, extra = {}) => { root.add(o); const b = gl.getObjectByName(bone); if (b) out.push({ obj: o, bone: b, off: new THREE.Vector3(...off), ...extra }); };
+  const dark = toonMat({ color: 0x0f1a28, rim: glowC, rimStrength: 0.9 }), red = neonMat(0xff3050, 3.2);
+  const rifle = new THREE.Group();
+  rifle.add(mk(new THREE.BoxGeometry(0.1 * u, 0.13 * u, 1.3 * u), dark, { outline: 0.02 }));
+  const bar = mk(new THREE.CylinderGeometry(0.03 * u, 0.03 * u, 0.75 * u, 8), dark, { outline: 0.01 }); bar.rotation.x = Math.PI / 2; bar.position.z = 0.95 * u; rifle.add(bar);
+  const scope = mk(new THREE.CylinderGeometry(0.05 * u, 0.05 * u, 0.42 * u, 10), dark, { outline: 0.01 }); scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.13 * u, 0.1 * u); rifle.add(scope);
+  const lens = mk(new THREE.SphereGeometry(0.045 * u, 8, 6), red, { outline: 0 }); lens.position.set(0, 0.13 * u, 0.33 * u); rifle.add(lens);
+  const fin = mk(new THREE.BoxGeometry(0.02 * u, 0.02 * u, 1.1 * u), neonMat(glowC, 2.4), { outline: 0 }); fin.position.y = -0.075 * u; rifle.add(fin);
+  add(rifle, 'Hand.R', [0, 0, 0.35 * u]);
+  // monóculo/visor de puntería y antena
+  const mono = mk(new THREE.CylinderGeometry(0.1 * u, 0.1 * u, 0.08 * u, 12), red, { outline: 0 }); mono.rotation.x = Math.PI / 2; add(mono, 'Head', [0.12 * u, 0.1 * u, 0.55 * u], { pulse: 5 });
+  const ant = mk(new THREE.CylinderGeometry(0.012 * u, 0.012 * u, 0.7 * u, 5), dark, { outline: 0 }); add(ant, 'Head', [-0.28 * u, 0.7 * u, -0.1 * u]);
+  const tip = mk(new THREE.SphereGeometry(0.04 * u, 8, 6), red, { outline: 0 }); add(tip, 'Head', [-0.28 * u, 1.06 * u, -0.1 * u], { pulse: 6 });
+  // mochila-capa
+  const cape = mk(new THREE.BoxGeometry(0.6 * u, 1.1 * u, 0.06 * u), toonMat({ color: 0x0c2a3e, rim: glowC, rimStrength: 1 }), { outline: 0.015 }); add(cape, 'Torso', [0, -0.45 * u, -0.5 * u]);
+  const pack = mk(new THREE.BoxGeometry(0.42 * u, 0.5 * u, 0.28 * u), dark, { outline: 0.02 }); add(pack, 'Torso', [0, 0.2 * u, -0.42 * u]);
+  return out;
 }
 function weaverExtras(root, gl, h, glowC) {
-  const out = []; const u = h / 1.9; const orb = mk(new THREE.OctahedronGeometry(0.28 * u), neonMat(glowC, 2.4), { outline: 0 }); root.add(orb); const b = gl.getObjectByName('Head'); if (b) out.push({ obj: orb, bone: b, off: new THREE.Vector3(0, 0.95 * u, 0), spin: 2 });
-  const halo = mk(new THREE.TorusGeometry(0.4 * u, 0.025 * u, 6, 20), neonMat(glowC, 2), { outline: 0 }); halo.rotation.x = Math.PI / 2; orb.add(halo); return out;
+  const out = []; const u = h / 1.9; const add = (o, bone, off, extra = {}) => { root.add(o); const b = gl.getObjectByName(bone); if (b) out.push({ obj: o, bone: b, off: new THREE.Vector3(...off), ...extra }); };
+  const dark = toonMat({ color: 0x1c0f30, rim: glowC, rimStrength: 0.9 }), hot = neonMat(glowC, 2.6);
+  const orb = mk(new THREE.OctahedronGeometry(0.3 * u), hot, { outline: 0 }); const halo = mk(new THREE.TorusGeometry(0.45 * u, 0.025 * u, 6, 24), neonMat(0xffffff, 2), { outline: 0 }); halo.rotation.x = Math.PI / 2; orb.add(halo);
+  const halo2 = mk(new THREE.TorusGeometry(0.55 * u, 0.02 * u, 6, 24), hot, { outline: 0 }); halo2.rotation.set(Math.PI / 2.6, 0.6, 0); orb.add(halo2); add(orb, 'Head', [0, 1.0 * u, 0], { spin: 2.2, pulse: 3 });
+  // 3 satélites que orbitan el torso
+  for (let i = 0; i < 3; i++) { const sat = mk(new THREE.IcosahedronGeometry(0.1 * u, 0), hot, { outline: 0 }); add(sat, 'Torso', [0, 0.1 * u, 0], { orbit: { r: 0.85 * u, speed: 1.8, phase: i * Math.PI * 2 / 3 } }); }
+  // patas arácnidas de tejer en la espalda
+  for (const side of [-1, 1]) for (const k of [0, 1]) { const leg = mk(new THREE.CylinderGeometry(0.02 * u, 0.045 * u, 0.9 * u, 5), dark, { outline: 0.01 }); leg.rotation.z = side * (0.9 + k * 0.3); add(leg, 'Torso', [side * (0.42 + k * 0.1) * u, 0.15 * u + k * 0.15 * u, -0.38 * u]); const tp = mk(new THREE.SphereGeometry(0.045 * u, 6, 5), hot, { outline: 0 }); add(tp, 'Torso', [side * (0.82 + k * 0.2) * u, -0.2 * u + k * 0.45 * u, -0.38 * u], { pulse: 4 + k }); }
+  const hood = mk(new THREE.ConeGeometry(0.3 * u, 0.55 * u, 6), dark, { outline: 0.02 }); add(hood, 'Head', [0, 0.5 * u, -0.05 * u]);
+  return out;
 }
 function bossVariant(h, tint, glowC, ex) { return () => robotModel({ height: h, tint, glowC, radius: 1.9, timeScale: 0.7, extras: (r, gl, hh, gc) => ex(r, gl, hh, gc) }); }
 export function applyProModels() {
@@ -249,18 +312,58 @@ export function applyProModels() {
 
 // ---------- Modelos de los enemigos nuevos (fallback procedural; se sustituyen por GLB en applyProModels) ----------
 function turretModel() {
-  const root = new THREE.Group(); const D = toonMat({ color: 0x2a2c44, rim: 0xff7a3d, rimStrength: 0.5 }), A = toonMat({ color: 0x5a5f88, rim: 0xff7a3d, rimStrength: 0.5 });
-  const base = mk(new THREE.CylinderGeometry(0.7, 0.95, 0.5, 8), D); base.position.y = 0.25; root.add(base);
-  const post = mk(new THREE.CylinderGeometry(0.25, 0.3, 0.7, 8), A); post.position.y = 0.8; root.add(post);
-  const head = new THREE.Group(); head.position.y = 1.35; root.add(head);
-  const hb = mk(new THREE.BoxGeometry(0.9, 0.6, 0.9), A); head.add(hb);
-  const barrels = [-0.22, 0.22].map((x) => { const b = mk(new THREE.CylinderGeometry(0.08, 0.1, 1.1, 8), D); b.rotation.x = Math.PI / 2; b.position.set(x, 0, 0.8); head.add(b); return b; });
-  const eye = mk(new THREE.SphereGeometry(0.13, 10, 8), neonMat(0xff7a3d, 3), { outline: 0 }); eye.position.set(0, 0.12, 0.46); head.add(eye);
-  return { root, radius: 0.9, height: 1.8, center: 1.0, animate(dt, e) { barrels.forEach((b) => (b.position.z = 0.8 - (e.recoil || 0) * 0.25)); head.rotation.x = Math.sin(e.t * 0.8) * 0.03 - (e.windup || 0) * 0.15; } };
+  const root = new THREE.Group(); const D = toonMat({ color: 0x23243c, rim: 0xff7a3d, rimStrength: 0.6 }), A = toonMat({ color: 0x5a5f88, rim: 0xff7a3d, rimStrength: 0.55 }), O = toonMat({ color: 0xc8581f, rim: 0xffb070, rimStrength: 0.5 });
+  const hot = neonMat(0xff7a3d, 3), red = neonMat(0xff2a2a, 3.4);
+  // base blindada con bandas de aviso y patas de anclaje
+  const base = mk(new THREE.CylinderGeometry(0.8, 1.05, 0.42, 8), D); base.position.y = 0.21; root.add(base);
+  const band = mk(new THREE.TorusGeometry(0.93, 0.04, 6, 24), hot, { outline: 0 }); band.rotation.x = Math.PI / 2; band.position.y = 0.34; root.add(band);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const leg = mk(new THREE.BoxGeometry(0.16, 0.5, 0.55), A); leg.position.set(Math.cos(a) * 1.0, 0.25, Math.sin(a) * 1.0); leg.rotation.y = -a; leg.rotation.z = 0; root.add(leg); const foot = mk(new THREE.BoxGeometry(0.3, 0.08, 0.7), D); foot.position.set(Math.cos(a) * 1.12, 0.04, Math.sin(a) * 1.12); foot.rotation.y = -a; root.add(foot); }
+  const post = mk(new THREE.CylinderGeometry(0.28, 0.36, 0.55, 8), A); post.position.y = 0.68; root.add(post);
+  const ring = new THREE.Group(); ring.position.y = 1.02; root.add(ring);
+  const rg = mk(new THREE.TorusGeometry(0.5, 0.06, 6, 20), A, { outline: 0.02 }); rg.rotation.x = Math.PI / 2; ring.add(rg);
+  const lights = []; for (let i = 0; i < 4; i++) { const l = mk(new THREE.SphereGeometry(0.06, 8, 6), hot, { outline: 0 }); const a = i * Math.PI / 2; l.position.set(Math.cos(a) * 0.5, 0.02, Math.sin(a) * 0.5); ring.add(l); lights.push(l); }
+  // cabeza giratoria: cúpula, visor, cañones gemelos con aletas y vainas de misiles
+  const head = new THREE.Group(); head.position.y = 1.5; root.add(head);
+  const dome = mk(new THREE.SphereGeometry(0.55, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), O); dome.position.y = -0.05; head.add(dome);
+  const hb = mk(new THREE.BoxGeometry(1.0, 0.38, 0.85), A); hb.position.y = -0.12; head.add(hb);
+  const visor = mk(new THREE.BoxGeometry(0.62, 0.12, 0.06), red, { outline: 0 }); visor.position.set(0, 0.12, 0.5); head.add(visor);
+  const lensC = mk(new THREE.SphereGeometry(0.1, 10, 8), red, { outline: 0 }); lensC.position.set(0, 0.12, 0.52); head.add(lensC);
+  const barrels = []; const spinners = [];
+  for (const x of [-0.3, 0.3]) {
+    const b = new THREE.Group(); b.position.set(x, -0.08, 0.55); head.add(b);
+    const tube = mk(new THREE.CylinderGeometry(0.075, 0.09, 1.1, 8), D); tube.rotation.x = Math.PI / 2; tube.position.z = 0.5; b.add(tube);
+    for (let i = 0; i < 3; i++) { const fin = mk(new THREE.TorusGeometry(0.1, 0.022, 5, 12), A, { outline: 0 }); fin.position.z = 0.15 + i * 0.22; b.add(fin); }
+    const tip = mk(new THREE.CylinderGeometry(0.095, 0.095, 0.1, 8), hot, { outline: 0 }); tip.rotation.x = Math.PI / 2; tip.position.z = 1.06; b.add(tip); barrels.push(b); spinners.push(tip);
+  }
+  for (const s of [-1, 1]) { const pod = mk(new THREE.BoxGeometry(0.26, 0.26, 0.55), D); pod.position.set(s * 0.68, 0.0, 0.0); head.add(pod); const pt = mk(new THREE.SphereGeometry(0.06, 6, 5), hot, { outline: 0 }); pt.position.set(s * 0.68, 0.0, 0.3); head.add(pt); }
+  const ant = mk(new THREE.CylinderGeometry(0.014, 0.014, 0.8, 5), D, { outline: 0 }); ant.position.set(-0.35, 0.55, -0.2); head.add(ant);
+  const blink = mk(new THREE.SphereGeometry(0.05, 8, 6), red, { outline: 0 }); blink.position.set(-0.35, 0.96, -0.2); head.add(blink);
+  return { root, radius: 1.0, height: 2.1, center: 1.0, animate(dt, e, t) {
+    barrels.forEach((b) => (b.position.z = 0.55 - (e.recoil || 0) * 0.3)); ring.rotation.y += dt * (0.6 + (e.windup || 0) * 5);
+    head.rotation.x = Math.sin(t * 0.8) * 0.03 - (e.windup || 0) * 0.15; const pk = 1 + (e.windup || 0) * 0.5 + Math.sin(t * 8) * 0.08; spinners.forEach((m) => m.scale.setScalar(pk)); lensC.scale.setScalar(1 + (e.windup || 0) * 0.8);
+    blink.visible = Math.sin(t * 6) > 0; lights.forEach((l, i) => { l.scale.setScalar(0.8 + 0.5 * Math.max(0, Math.sin(t * 3 + i * 1.57))); });
+  } };
+}
+function bomberModel() {
+  const root = new THREE.Group(); const shell = toonMat({ color: 0x3b2438, rim: 0xff3b2a, rimStrength: 0.8 }), plate = toonMat({ color: 0x5a3a4a, rim: 0xff3b2a, rimStrength: 0.6 });
+  const hot = neonMat(0xff3b2a, 3.4), mid = neonMat(0xffb040, 2.6);
+  const body = mk(new THREE.IcosahedronGeometry(0.42, 1), shell); root.add(body);
+  const coreMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff3b2a).multiplyScalar(2.2) });
+  const core = mk(new THREE.SphereGeometry(0.24, 12, 10), coreMat, { outline: 0 }); root.add(core);
+  const cage = mk(new THREE.IcosahedronGeometry(0.46, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff6a3a).multiplyScalar(1.6), wireframe: true, transparent: true, opacity: 0.8 }), { outline: 0 }); root.add(cage);
+  const spikes = []; for (let i = 0; i < 8; i++) { const sp = mk(new THREE.ConeGeometry(0.075, 0.3, 5), plate, { outline: 0.02 }); const a = i / 8 * Math.PI * 2, y = (i % 2 ? 0.55 : -0.55); const v = new THREE.Vector3(Math.cos(a), y, Math.sin(a)).normalize(); sp.position.copy(v.clone().multiplyScalar(0.5)); sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v); root.add(sp); spikes.push(sp); }
+  const band = mk(new THREE.TorusGeometry(0.56, 0.03, 6, 24), mid, { outline: 0 }); band.rotation.x = Math.PI / 2; root.add(band);
+  const thr = mk(new THREE.ConeGeometry(0.16, 0.4, 8, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff8040).multiplyScalar(1.8), transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }), { outline: 0 }); thr.position.y = -0.6; thr.rotation.x = Math.PI; root.add(thr);
+  return { root, radius: 0.55, height: 1.0, center: 0.0, animate(dt, e, t) {
+    const fuse = e.state === 'fuse'; const sp = fuse ? 28 : 6; const k = 1 + Math.sin(t * sp) * (fuse ? 0.25 : 0.08);
+    core.scale.setScalar(k); coreMat.color.setHex(fuse && Math.sin(t * 30) > 0 ? 0xffffff : 0xff3b2a).multiplyScalar(2.2);
+    cage.rotation.y += dt * (fuse ? 8 : 1.4); cage.rotation.x += dt * 0.7; band.rotation.z += dt * 3; body.rotation.y -= dt * 0.6; thr.scale.set(1, 1 + Math.sin(t * 25) * 0.2, 1);
+    root.rotation.z = Math.sin(t * 2) * 0.1 + (e.bank || 0) * 0.4; body.position.y = Math.sin(t * 3) * 0.04;
+  } };
 }
 ENEMY_MODELS.turret = turretModel;
 ENEMY_MODELS.sniper = () => { const h = humanoid({ armor: 0x2a4a6a, dark: 0x14202e, glowC: 0x35d8ff, scale: 1.05, slim: true }); return { root: h.root, radius: 0.45, height: 1.95, center: 0.95, animate(dt, e, t) { animHuman(h, t, e.speedNow || 0, e.pose); } }; };
 ENEMY_MODELS.shielder = () => { const h = humanoid({ armor: 0x35527a, dark: 0x14202e, glowC: 0x6bb8ff, scale: 1.25 }); return { root: h.root, radius: 0.7, height: 2.3, center: 1.1, animate(dt, e, t) { animHuman(h, t, e.speedNow || 0, e.pose); } }; };
 ENEMY_MODELS.weaver = () => { const h = humanoid({ armor: 0x4a2a6a, dark: 0x1c1030, glowC: 0xb04bff, scale: 1.0, slim: true }); return { root: h.root, radius: 0.45, height: 1.9, center: 0.95, animate(dt, e, t) { animHuman(h, t, e.speedNow || 0, e.pose); } }; };
-ENEMY_MODELS.bomber = () => { const m = ENEMY_MODELS.drone(); m.root.scale.setScalar(0.8); return m; };
+ENEMY_MODELS.bomber = bomberModel;
 for (const k of ['boss_foreman', 'boss_sylph', 'boss_arbiter', 'boss_genesis']) ENEMY_MODELS[k] = () => ENEMY_MODELS.boss();

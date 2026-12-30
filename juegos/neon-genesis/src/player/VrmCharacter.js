@@ -3,6 +3,7 @@
 // El animador procedural existente sigue siendo el "esqueleto lógico": cada frame se vuelcan sus rotaciones a los huesos VRM.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { VRMLoaderPlugin } from '@pixiv/three-vrm';
 
 const SOURCES = {
@@ -14,7 +15,7 @@ const Z = new THREE.Vector3(0, 0, 1);
 const ARM_DOWN = 1.28;
 
 export async function preloadVrm(progress = () => {}) {
-  const loader = new GLTFLoader(); loader.register((p) => new VRMLoaderPlugin(p));
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); loader.register((p) => new VRMLoaderPlugin(p));
   let done = 0; const total = Object.values(SOURCES).reduce((a, s) => a + s.copies, 0);
   for (const [kind, src] of Object.entries(SOURCES)) {
     let buf;

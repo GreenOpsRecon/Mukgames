@@ -1,37 +1,188 @@
 {
   "asset": {
-    "generator": "Khronos glTF Blender I/O v1.6.16",
+    "generator": "glTF-Transform v4.5.1",
     "version": "2.0"
   },
-  "scene": 0,
-  "scenes": [
+  "accessors": [
     {
-      "name": "Scene",
-      "nodes": [
-        0
-      ]
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 4419,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 1126,
+      "max": [
+        22326,
+        32767,
+        22490
+      ],
+      "min": [
+        -22326,
+        -32767,
+        -22490
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 1126,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5123,
+      "count": 1126,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 3
     }
   ],
-  "nodes": [
+  "bufferViews": [
     {
-      "mesh": 0,
-      "name": "barrel_03"
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 8838,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 1704,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 4419
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 8840,
+      "byteLength": 9008,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 1704,
+          "byteLength": 5620,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 1126
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 17848,
+      "byteLength": 9008,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 7324,
+          "byteLength": 5309,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 1126
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 26856,
+      "byteLength": 4504,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 12636,
+          "byteLength": 3576,
+          "mode": "ATTRIBUTES",
+          "byteStride": 4,
+          "count": 1126
+        }
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "barrel_03_nor_gl",
+      "mimeType": "image/jpeg",
+      "uri": "textures/barrel_03_nor_gl_1k.jpg"
+    },
+    {
+      "name": "barrel_03_diff",
+      "mimeType": "image/jpeg",
+      "uri": "textures/barrel_03_diff_1k.jpg"
+    },
+    {
+      "name": "barrel_03_metal-barrel_03_rough",
+      "mimeType": "image/jpeg",
+      "uri": "textures/barrel_03_arm_1k.jpg"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "barrel_03.bin",
+      "byteLength": 16212
+    },
+    {
+      "byteLength": 31360,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
     }
   ],
   "materials": [
     {
-      "doubleSided": true,
       "name": "barrel_03",
-      "normalTexture": {
-        "index": 0
-      },
+      "doubleSided": true,
       "pbrMetallicRoughness": {
         "baseColorTexture": {
-          "index": 1
+          "index": 0
         },
         "metallicRoughnessTexture": {
           "index": 2
         }
+      },
+      "normalTexture": {
+        "index": 1
       }
     }
   ],
@@ -41,115 +192,48 @@
       "primitives": [
         {
           "attributes": {
-            "POSITION": 0,
-            "NORMAL": 1,
-            "TEXCOORD_0": 2
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
           },
-          "indices": 3,
-          "material": 0
+          "mode": 4,
+          "material": 0,
+          "indices": 0
         }
       ]
     }
   ],
-  "textures": [
+  "nodes": [
     {
-      "sampler": 0,
-      "source": 0
-    },
-    {
-      "sampler": 0,
-      "source": 1
-    },
-    {
-      "sampler": 0,
-      "source": 2
-    }
-  ],
-  "images": [
-    {
-      "mimeType": "image/jpeg",
-      "name": "barrel_03_nor_gl",
-      "uri": "textures/barrel_03_nor_gl_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "barrel_03_diff",
-      "uri": "textures/barrel_03_diff_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "barrel_03_metal-barrel_03_rough",
-      "uri": "textures/barrel_03_arm_1k.jpg"
-    }
-  ],
-  "accessors": [
-    {
-      "bufferView": 0,
-      "componentType": 5126,
-      "count": 1126,
-      "max": [
-        0.3169717788696289,
-        0.9304735064506531,
-        0.3193000555038452
+      "name": "barrel_03",
+      "translation": [
+        2.9802322387695312e-8,
+        0.46523669425566183,
+        2.980232238769531e-7
       ],
-      "min": [
-        -0.31697171926498413,
-        -1.1793932941372987e-7,
-        -0.31929945945739746
+      "scale": [
+        0.46523681219499124,
+        0.46523681219499124,
+        0.46523681219499124
       ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 1,
-      "componentType": 5126,
-      "count": 1126,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 2,
-      "componentType": 5126,
-      "count": 1126,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 3,
-      "componentType": 5123,
-      "count": 4419,
-      "type": "SCALAR"
+      "mesh": 0
     }
   ],
-  "bufferViews": [
+  "scenes": [
     {
-      "buffer": 0,
-      "byteLength": 13512,
-      "byteOffset": 0
-    },
-    {
-      "buffer": 0,
-      "byteLength": 13512,
-      "byteOffset": 13512
-    },
-    {
-      "buffer": 0,
-      "byteLength": 9008,
-      "byteOffset": 27024
-    },
-    {
-      "buffer": 0,
-      "byteLength": 8838,
-      "byteOffset": 36032
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
     }
   ],
-  "samplers": [
-    {
-      "magFilter": 9729,
-      "minFilter": 9987
-    }
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
   ],
-  "buffers": [
-    {
-      "byteLength": 44872,
-      "uri": "barrel_03.bin"
-    }
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
   ]
 }
