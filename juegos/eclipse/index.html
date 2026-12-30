@@ -74,7 +74,17 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	</head>
+	<script>
+// Web pública: el modo prueba va siempre desactivado (ajuste "demo" del juego)
+try {
+  let t = localStorage.getItem('eclipse_ajustes') || '';
+  if (/^demo=/m.test(t)) t = t.replace(/^demo=.*$/m, 'demo=false');
+  else if (/^\[a\]$/m.test(t)) t = t.replace(/^\[a\]$/m, '[a]\n\ndemo=false');
+  else t += '[a]\n\ndemo=false\n';
+  localStorage.setItem('eclipse_ajustes', t);
+} catch (e) {}
+</script>
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
