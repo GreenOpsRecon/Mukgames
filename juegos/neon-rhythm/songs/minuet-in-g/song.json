@@ -1,0 +1,41 @@
+{
+  "id": "minuet-in-g",
+  "title": "Minueto en Sol",
+  "artist": "C. Petzold (c. 1725)",
+  "bpm": 116,
+  "style": "Barroco · ejemplo externo",
+  "license": "Composición de dominio público · arreglo sintetizado (CC0)",
+  "colors": ["#8dffd9", "#3b1a6e"],
+  "motif": "orbit",
+  "composition": {
+    "bpm": 116,
+    "beatsPerBar": 3,
+    "sections": [
+      { "bars": 2, "chords": "G D", "pad": true, "arp": "up" },
+      {
+        "bars": 8, "instrument": "pluck", "unit": 0.5, "chords": "G G C G Am G D D", "bass": "quarter",
+        "lead": "D5:1 G4 A4 B4 C5 | D5:1 G4:1 G4:1 | E5:1 C5 D5 E5 F#5 | G5:1 G4:1 G4:1 | C5:1 D5 C5 B4 A4 | B4:1 C5 B4 A4 G4 | F#4:1 G4 A4 B4 G4 | A4:3"
+      },
+      {
+        "bars": 8, "instrument": "bell", "unit": 0.5, "chords": "G G C G Am G D G", "bass": "quarter", "drums": "soft", "pad": true,
+        "lead": "D5:1 G4 A4 B4 C5 | D5:1 G4:1 G4:1 | E5:1 C5 D5 E5 F#5 | G5:1 G4:1 G4:1 | C5:1 D5 C5 B4 A4 | B4:1 C5 B4 A4 G4 | A4:1 B4 A4 G4 F#4 | G4:3"
+      },
+      {
+        "bars": 8, "instrument": "piano", "unit": 0.5, "chords": "G G C G Am G D G", "bass": "quarter", "arp": "stab", "drums": "soft", "pad": true,
+        "lead": "D5:1 G4 A4 B4 C5 | D5:1 G4:1 G4:1 | E5:1 C5 D5 E5 F#5 | G5:1 G4:1 G4:1 | C5:1 D5 C5 B4 A4 | B4:1 C5 B4 A4 G4 | A4:1 B4 A4 G4 F#4 | G4:3"
+      }
+    ]
+  },
+  "charts": {
+    "EASY": [
+      { "beat": 6, "lane": 2 }, { "beat": 9, "lane": 1 }, { "beat": 10, "lane": 1 }, { "beat": 11, "lane": 1 },
+      { "beat": 12, "lane": 2 }, { "beat": 15, "lane": 3 }, { "beat": 16, "lane": 1 }, { "beat": 18, "lane": 2 },
+      { "beat": 21, "lane": 1 }, { "beat": 24, "lane": 0 }, { "beat": 27, "lane": 1, "type": "hold", "duration": 1.2 },
+      { "beat": 30, "lane": 2 }, { "beat": 33, "lane": 1 }, { "beat": 36, "lane": 2 }, { "beat": 39, "lane": 3 },
+      { "beat": 42, "lane": 2 }, { "beat": 45, "lane": 1 }, { "beat": 48, "lane": 0 }, { "beat": 51, "lane": 1, "type": "hold", "duration": 1.2 },
+      { "beat": 54, "lane": 2, "type": "special" }, { "beat": 57, "lane": 0 }, { "beat": 60, "lane": 2 }, { "beat": 63, "lane": 3 },
+      { "beat": 66, "lane": 2 }, { "beat": 69, "lane": 1 }, { "beat": 72, "lane": 0 },
+      { "beat": 75, "lane": 1, "type": "double" }, { "beat": 75, "lane": 3, "type": "double" }
+    ]
+  }
+}
