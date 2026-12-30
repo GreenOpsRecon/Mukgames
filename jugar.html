@@ -22,13 +22,13 @@ const JUEGOS={
   waifu:{src:'juegos/waifu/index.html',claves:['sakura-tycoon-v1']},
   snake:{src:'juegos/snake/index.html',claves:['snake.best'],modo:'max'},
   plumo:{src:'juegos/plumo/index.html',claves:['plumo.save']},
-  voidsurvivors:{src:'juegos/void-survivors/index.html',claves:['voidsurvivors.'],excluir:['voidsurvivors.backup'],sinRanking:1},
+  voidsurvivors:{src:'juegos/void-survivors/index.html',claves:['voidsurvivors.'],excluir:['voidsurvivors.backup']},
   pico:{src:'juegos/pico-prisma/index.html',claves:['pico-prisma:']},
   neongenesis:{src:'juegos/neon-genesis/index.html',claves:['neon-genesis.','ng-']},
   enjambre:{src:'juegos/enjambre-nebular/index.html',claves:['enjambre_']},
   emberhold:{src:'juegos/emberhold/index.html',claves:['emberhold.save']},
-  growshop:{src:'juegos/grow-shop/index.html',claves:['savia:save:'],sinRanking:1},
-  streamerlife:{src:'juegos/streamer-life/index.html',claves:['sls-save','sls-achievements'],sinRanking:1}
+  growshop:{src:'juegos/grow-shop/index.html',claves:['savia:save:']},
+  streamerlife:{src:'juegos/streamer-life/index.html',claves:['sls-save','sls-achievements']}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
