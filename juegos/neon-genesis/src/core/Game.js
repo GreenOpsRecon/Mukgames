@@ -1,4 +1,5 @@
 // Game: orquesta todos los sistemas y el bucle principal. Estados: loading | title | playing | dialogue | menu.
+import { Banter } from '../systems/Banter.js';
 import { PROLOGUE } from '../systems/StoryText.js';
 import { preloadVrm } from '../player/VrmCharacter.js';
 import { loadAssets } from '../render/Assets.js';
@@ -44,7 +45,7 @@ export class Game {
     this.audio = new AudioManager(this.settings); this.audio.cam = this.render.camera; this.physics = new PhysicsWorld();
     await step('Modelos 3D anime (VRM)', 0.1); await preloadVrm((f) => progress('Modelos 3D anime (VRM)', 0.1 + f * 0.1)); await preloadRobot(); await loadAssets((f) => progress('Texturas y props', 0.2 + f * 0.05)); applyRobotModels(); applyProModels();
     await step('Sistemas de juego', 0.2);
-    this.party = new Party(this); this.inventory = new InventorySystem(this); this.quests = new QuestSystem(this); this.story = new StoryMode(this); this.levels = {}; this.dialogue = new DialogueSystem(this);
+    this.party = new Party(this); this.inventory = new InventorySystem(this); this.quests = new QuestSystem(this); this.story = new StoryMode(this); this.banter = new Banter(this); this.levels = {}; this.dialogue = new DialogueSystem(this);
     this.weapons = new WeaponSystem(this); this.projectiles = new Projectiles(this); this.combat = new CombatSystem(this); this.enemies = new EnemyManager(this); this.skills = new SkillSystem(this);
     this.player = new PlayerController(this); this.cam = new CameraController(this); this.switcher = new CharacterSwitcher(this); this.cinematics = new Cinematics(this);
     await step('Construyendo Neo Tokyo', 0.4); this.level = new LevelManager(this); this.level.theme = NEO_THEME; this.level.build(); this.levels.neo = this.level;
@@ -60,6 +61,8 @@ export class Game {
   }
   applyQuality() { this.render.applyQuality(); this.particles.setMax(this.settings.q.particles); this.level.setLightsEnabled(this.settings.q.shadows); }
   hitstop(t) { this.hitstopT = Math.max(this.hitstopT, t); }
+  /** Cámara lenta: durante `t` segundos reales el mundo corre a `k` de velocidad. */
+  slowmo(t, k = 0.25) { this.slowT = t; this.slowK = k; }
   // ================================================== Inicio de partida
   startGame({ start = 'kai', load = false, mode = this.pendingMode } = {}) {
     this.audio.init(); this.hasPlayed = true; this.ui.hud.classList.remove('hidden'); document.querySelectorAll('.screen').forEach((s) => s.classList.remove('on')); this.ui.screen = null; this.cam.cine = null;
@@ -132,13 +135,13 @@ export class Game {
     this.input.poll(); this._handleUiKeys();
     if (this.settings.get('showFps')) { this.fpsAcc += dt; this.fpsN++; if (this.fpsAcc > 0.5) { const fps = Math.round(this.fpsN / this.fpsAcc); document.getElementById('fps').textContent = `${fps} FPS · ${this.render.renderer.info.render.calls} calls · ${this.render.renderer.info.render.triangles} tris · ${this.particles.n}p`; this.fpsAcc = 0; this.fpsN = 0; } document.getElementById('fps').classList.remove('hidden'); }
     // hitstop (congela casi todo unos ms para dar peso a los golpes)
-    let sdt = dt; if (this.hitstopT > 0) { this.hitstopT -= dt; sdt = dt * 0.04; }
+    let sdt = dt; if (this.hitstopT > 0) { this.hitstopT -= dt; sdt = dt * 0.04; } else if (this.slowT > 0) { this.slowT -= dt; sdt = dt * this.slowK; }
     const playing = this.state === 'playing';
     if (this.state === 'dialogue') this.dialogue.update(dt);
     if (playing) {
       this.playTime += dt; this.dialogue.update(dt);
       this.switcher.update(sdt); this.player.update(sdt); this.weapons.update(sdt); this.skills.update(sdt); this.enemies.update(sdt); this.projectiles.update(sdt); this.combat.update(sdt);
-      this.party.update(sdt); this.inventory.update(sdt); this.cinematics.update(dt);
+      this.party.update(sdt); this.inventory.update(sdt); this.cinematics.update(dt); this.banter?.update(dt);
     } else if (this.state === 'title') this._titleCam(dt);
     else if (this.state === 'dialogue') { this.player.update(0.0001); }
     // el nivel siempre anima (tráfico, neón) incluso en menús; los triggers sólo en juego

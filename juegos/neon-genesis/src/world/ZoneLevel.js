@@ -256,13 +256,15 @@ export class ZoneLevel extends LevelManager {
     for (const e of g.enemies.list) if (e.isSummon && e.alive) { e.alive = false; e.dispose(); e.removed = true; } g.ui.hideBossBar();
   }
   startBoss() {
-    const g = this.game; this.bossStarted = true; this.backGate.closed = true; this.boss.activate(); g.audio.setMode('boss');
-    g.dialogue.say(this.zone.bossIntro || [{ who: 'SISTEMA', text: 'JEFE DETECTADO.' }]); g.ui.showBossBar(this.boss); g.cam.shake(0.5);
+    const g = this.game, b = this.boss; this.bossStarted = true; this.backGate.closed = true; g.audio.setMode('boss');
+    g.cinematics.bossIntro(b, () => { b.activate(); g.dialogue.say(this.zone.bossIntro || [{ who: 'SISTEMA', text: 'JEFE DETECTADO.' }]); g.ui.showBossBar(b); g.cam.shake(0.5); });
   }
   endBoss() {
-    const g = this.game; this.bossDone = true; this.backGate.closed = false; g.ui.hideBossBar(); g.audio.setMode('explore');
-    g.inventory.addCredits(this.boss.vdef.credits[0]); g.party.addXp(this.boss.vdef.xp * 0.4); g.ui.showReward(`${this.boss.name.split('·')[0].trim()} DERROTADO`, `Recompensa: ${this.boss.vdef.credits[0]} créditos`);
-    g.story.onBossDown(this.zoneId, this);
+    const g = this.game, b = this.boss; this.bossDone = true; this.backGate.closed = false; g.ui.hideBossBar(); g.audio.setMode('explore');
+    g.cinematics.bossDefeat(b, () => {
+      g.inventory.addCredits(b.vdef.credits[0]); g.party.addXp(b.vdef.xp * 0.4); g.ui.showReward(`${b.name.split('·')[0].trim()} DERROTADO`, `Recompensa: ${b.vdef.credits[0]} créditos`);
+      g.story.onBossDown(this.zoneId, this);
+    });
   }
   // ---------- supervivencia ----------
   _waves(dt) {

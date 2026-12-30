@@ -53,7 +53,7 @@ export class PlayerController {
   refreshWeaponModel() {
     if (this.weaponModel) this.weaponModel.parent?.remove(this.weaponModel);
     const accent = MODEL_SPECS[this.charId].accent; const id = this.game.weapons.id;
-    this.weaponModel = this.game.weapons.getModel(id, accent); this.rig.mount.add(this.weaponModel);
+    this.weaponModel = this.game.weapons.getModel(id, accent); this.rig.mount.add(this.weaponModel); for (const k in this.rigs) this.rigs[k].rig.weaponModel = this.rig === this.rigs[k].rig ? this.weaponModel : null;
   }
   teleport(pos, yaw) {
     this.pos.copy(pos); this.vel.set(0, 0, 0); if (yaw !== undefined) { this.yaw = this.targetYaw = yaw; this.game.cam.yaw = yaw; }
@@ -82,6 +82,7 @@ export class PlayerController {
       const a = Math.abs(angDiff(cy, Math.atan2(dx, dz))); if (d < bd && a < 1.3) { bd = d; best = e; }
     }
     this.targetYaw = best ? Math.atan2(best.pos.x - this.pos.x, best.pos.z - this.pos.z) : (this.moveInput > 0.2 ? this.wishYaw : cy);
+    this.yaw = this.targetYaw;
     const lunge = best ? Math.min(7, Math.max(0, bd - 1.2) * 4.5 + 2) : 3.2;
     this.vel.x = Math.sin(this.targetYaw) * lunge * (combo === 2 ? 1.4 : 1); this.vel.z = Math.cos(this.targetYaw) * lunge * (combo === 2 ? 1.4 : 1);
     this.game.audio.sfx(st.sfx || 'swing'); return true;
@@ -271,12 +272,18 @@ export class PlayerController {
       if (aim && !this.sliding) this.targetYaw = g.cam.yaw; else if (this.moveInput > 0.1 && !this.sliding && this.hurtT <= 0) this.targetYaw = this.wishYaw;
     }
     if (this.sliding) this.targetYaw = Math.atan2(this.slideDir.x, this.slideDir.z);
-    this.yaw += angDiff(this.yaw, this.targetYaw) * (1 - Math.exp(-dt * (this.melee ? 30 : 16)));
+    this.yaw += angDiff(this.yaw, this.targetYaw) * (1 - Math.exp(-dt * (this.melee || aim ? 30 : 16)));
     this.root.position.copy(this.pos); this.root.rotation.y = this.yaw;
     // animación
     const hs = Math.hypot(this.vel.x, this.vel.z); st.speed = hs; st.vel.copy(this.vel); st.yaw = this.yaw;
     st.loco = this.climbing ? 'climb' : this.sliding ? 'slide' : this.dashing ? 'dash' : !this.onGround ? (this.vel.y > 0.5 ? 'jump' : 'fall') : hs > 0.6 ? 'run' : 'idle';
     st.action = this.ultActive ? 'ult' : this.hurtT > 0 ? 'hurt' : this.castT > 0 ? 'cast' : this.melee ? 'melee' : this.blocking ? 'block' : (this.aimTimer > 0 && g.weapons.def.kind !== 'melee') ? 'shoot' : this.poseAction || null;
+    const ik = this.rig.aimIK; if (ik) {
+      const wd = g.weapons.def, ranged = wd.kind !== 'melee', free = !this.climbing && !this.sliding && !this.dashing && !this.dead && !this.locked && !this.ultActive && !this.blocking && !this.melee && this.hurtT <= 0 && this.castT <= 0;
+      if (this.melee && !ranged && !this.dead && !this.ultActive && this.hurtT <= 0) { ik.mode = 'slash'; ik.slash.c = this.melee.combo % 3; ik.slash.p = this.melee.t / this.melee.dur; ik.twoHand = false; } else {
+      ik.mode = !free ? 'none' : (st.action === 'shoot' && ranged) ? 'aim' : st.action ? 'none' : ranged ? 'ready' : 'sword';
+      if (ik.mode === 'aim') { ik.target.copy(g.weapons.getAim().point); g.cam.forward(ik.fwd); } ik.twoHand = ik.mode !== 'sword' && !!this.weaponModel?.userData.grip2; }
+    }
     if (this.melee) { st.actionT = this.melee.t / this.melee.dur; st.combo = this.melee.combo; }
     st.pitch = Math.max(-0.5, Math.min(0.8, -g.cam.pitch * 0.8 + 0.1));
     A.update(dt);

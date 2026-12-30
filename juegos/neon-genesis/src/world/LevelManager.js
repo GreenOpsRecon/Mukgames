@@ -279,14 +279,15 @@ export class LevelManager {
     for (const e of g.enemies.list) if (e.isSummon && e.alive) { e.alive = false; e.dispose(); e.removed = true; } g.ui.hideBossBar();
   }
   startBoss() {
-    const g = this.game; this.bossStarted = true; this.backGate.closed = true; this.boss.activate(); g.audio.setMode('boss');
-    g.dialogue.say([{ who: 'KRONOS', text: 'INTRUSOS DETECTADOS. PROTOCOLO DE CONTENCIÓN: ELIMINACIÓN.' }, { who: 'KAI', text: '¿Todos los robots hablan igual de aburrido?' }, { who: 'AKIRA', text: 'Concéntrate. Salta sus ondas de choque y busca los momentos en que quede vulnerable.' }], null, { pause: false });
-    g.ui.showBossBar(this.boss); g.cam.shake(0.5);
+    const g = this.game, b = this.boss; this.bossStarted = true; this.backGate.closed = true; g.audio.setMode('boss');
+    g.cinematics.bossIntro(b, () => { b.activate(); g.dialogue.say([{ who: 'KRONOS', text: 'INTRUSOS DETECTADOS. PROTOCOLO DE CONTENCIÓN: ELIMINACIÓN.' }, { who: 'KAI', text: '¿Todos los robots hablan igual de aburrido?' }, { who: 'AKIRA', text: 'Concéntrate. Salta sus ondas de choque y busca los momentos en que quede vulnerable.' }], null, { pause: false }); g.ui.showBossBar(b); g.cam.shake(0.5); });
   }
   endBoss() {
     const g = this.game; this.bossDone = true; this.backGate.closed = false; g.ui.hideBossBar(); g.audio.setMode('explore');
-    g.inventory.addCredits(300); g.party.addXp(100); g.weapons.owned.add('wormhole_cannon'); g.ui.showReward('WARDEN DERROTADO', 'Recompensa: 300 créditos + Cañón de Agujeros de Gusano EVENT-H');
-    g.story.onBossDown('neo', this);
+    g.cinematics.bossDefeat(this.boss, () => {
+      g.inventory.addCredits(300); g.party.addXp(100); g.weapons.owned.add('wormhole_cannon'); g.ui.showReward('WARDEN DERROTADO', 'Recompensa: 300 créditos + Cañón de Agujeros de Gusano EVENT-H');
+      g.story.onBossDown('neo', this);
+    });
   }
   // ============================================================ MARCADORES / MINIMAPA
   markers() {

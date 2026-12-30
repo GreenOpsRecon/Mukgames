@@ -41,6 +41,9 @@ export function buildWeaponModel(id, color) {
       g.userData.blade = blade; muzzle.position.set(0, 0, 1.3); break;
     }
   }
+  // punto de agarre de la mano de apoyo (modelo: +Z = cañón). Sin grip2 => arma a una mano.
+  { const G2 = { plasma_pistol: [0, -0.15, 0.03], gravity_shotgun: [0, -0.07, 0.44], particle_rifle: [0, -0.05, 0.66], drone_launcher: [0, -0.1, 0.3], wormhole_cannon: [0, -0.1, 0.34] }[id];
+    if (G2) { const grip2 = new THREE.Object3D(); grip2.position.set(...G2); g.add(grip2); g.userData.grip2 = grip2; } }
   g.userData.muzzle = muzzle; g.userData.kick = 0;
   const wrap = new THREE.Group(); wrap.rotation.x = Math.PI / 2; wrap.add(g); wrap.userData = g.userData; wrap.userData.inner = g;
   return wrap;
