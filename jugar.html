@@ -26,7 +26,7 @@ const JUEGOS={
   pico:{src:'juegos/pico-prisma/index.html',claves:['pico-prisma:']},
   neongenesis:{src:'juegos/neon-genesis/index.html',claves:['neon-genesis.','ng-']},
   enjambre:{src:'juegos/enjambre-nebular/index.html',claves:['enjambre_']},
-  emberhold:{src:'juegos/emberhold/index.html',claves:['emberhold.save'],sinRanking:true}
+  emberhold:{src:'juegos/emberhold/index.html',claves:['emberhold.save']}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
