@@ -100,7 +100,8 @@ const G=[
 {n:'Pico y el Prisma Roto',c:'Plataformas',i:'c/pico-prisma.jpg',e:'🏮',bg:'#3a1a5e',u:'jugar.html?j=pico',d:'Plataformas en pixel art: 15 niveles, 3 mundos y 3 jefes. Cambia el Tinte entre ámbar y cian para atravesar bloques y trampas.'},
 {n:'Neon Genesis',c:'Acción',i:'c/neon-genesis.jpg',e:'⚡',bg:'#1a0b3a',u:'jugar.html?j=neongenesis',d:'Acción y aventura 3D anime ciberpunk: Kai y Akira, 5 mundos con modo historia, 4 jefes, 10 tipos de enemigos y arena de supervivencia.'},
 {n:'Neon Rhythm',c:'Música',i:'c/neon-rhythm.jpg',e:'🎵',bg:'#2a0f6b',u:'jugar.html?j=neonrhythm',d:'Juego de ritmo arcade con cuatro carriles, 14 canciones y cinco dificultades. Teclas D F J K o toque.'},
-{n:'Enjambre Nebular',c:'Acción',i:'c/enjambre-nebular.jpg',e:'🛰️',bg:'#2a1266',u:'jugar.html?j=enjambre',d:'Shooter espacial por oleadas: 50 niveles en 10 sectores, 10 jefes, mejoras de disparo y estrellas por nivel. Teclado o toque.'}];
+{n:'Enjambre Nebular',c:'Acción',i:'c/enjambre-nebular.jpg',e:'🛰️',bg:'#2a1266',u:'jugar.html?j=enjambre',d:'Shooter espacial por oleadas: 50 niveles en 10 sectores, 10 jefes, mejoras de disparo y estrellas por nivel. Teclado o toque.'},
+{n:'Snake',c:'Arcade',i:'c/snake.jpg',e:'🐍',bg:'#1f4d1a',u:'jugar.html?j=snake',d:'El clásico de la serpiente en pixel art: come manzanas, sube de nivel y supera tu récord.'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

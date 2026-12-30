@@ -20,6 +20,7 @@ const JUEGOS={
   aliendefense:{src:'juegos/alien-defense/index.html',claves:['alien-defense-save']},
   penaltis:{src:'juegos/penaltis/index.html',claves:['wpc-save']},
   waifu:{src:'juegos/waifu/index.html',claves:['sakura-tycoon-v1']},
+  snake:{src:'juegos/snake/index.html',claves:['snake.best'],modo:'max'},
   pico:{src:'juegos/pico-prisma/index.html',claves:['pico-prisma:']},
   neongenesis:{src:'juegos/neon-genesis/index.html',claves:['neon-genesis.','ng-']},
   enjambre:{src:'juegos/enjambre-nebular/index.html',claves:['enjambre_']}
@@ -29,7 +30,7 @@ const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.g
 if(!g)location.replace('./');else{
   MKCuenta.boton(document.getElementById('cta'));
   document.getElementById('rk').href='rankings.html?j='+id;
-  MKCuenta.sincronizar(id,{claves:g.claves,excluir:g.excluir,modo:'ultimo',
+  MKCuenta.sincronizar(id,{claves:g.claves,excluir:g.excluir,modo:g.modo||'ultimo',
     // El juego se descarga antes de escribir la partida de la nube, para que no la pise al cerrarse
     antes:()=>f.getAttribute('src')&&new Promise(r=>{f.onload=()=>{f.onload=null;r()};f.src='about:blank'}),
     alCargar(){if(f.getAttribute('src')==='about:blank')f.src=g.src}
