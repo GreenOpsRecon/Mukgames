@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Plumo: Islas del Cielo</title>
+<meta name="claude:search" content="Plumo: Islas del Cielo es un videojuego arcade en pixel art, del género de Flappy Bird. Un pequeño pájaro explorador vuela entre islas flotantes, ruinas y cristales. Se juega con espacio, clic o toque; hay gemas, aspectos desbloqueables, medallas y logros.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1433">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="game" aria-label="Plumo: Islas del Cielo">
+  <canvas id="screen"></canvas>
+
+  <div id="hud" class="layer hidden">
+    <button class="btn icon" id="btn-pause" data-action="pause" aria-label="Pausa"><i class="ico pause"></i></button>
+    <div id="hud-score" aria-live="polite">0</div>
+    <div class="hud-side">
+      <div class="chip"><i class="crown"></i><span id="hud-best">0</span></div>
+      <div class="chip"><i class="gem"></i><span id="hud-gems">0</span></div>
+    </div>
+  </div>
+
+  <section id="screen-menu" class="layer screen">
+    <div class="col brand">
+      <canvas id="logo" role="img" aria-label="Plumo"></canvas>
+      <div class="ribbon">ISLAS DEL CIELO</div>
+      <canvas id="hero" width="60" height="52"></canvas>
+    </div>
+    <div class="col actions">
+      <button class="btn play" data-action="play"><i class="ico tri"></i>PLAY</button>
+      <div class="chips">
+        <div class="chip"><i class="crown"></i>RÉCORD <span id="menu-best">0</span></div>
+        <div class="chip"><i class="gem"></i><span id="menu-gems">0</span></div>
+      </div>
+      <button class="btn wideb blue" data-action="skins">AVES · <span id="menu-skin">Plumo</span></button>
+      <div class="row">
+        <button class="btn purple" data-action="ach">LOGROS</button>
+        <button class="btn purple" data-action="settings">AJUSTES</button>
+      </div>
+      <p class="hint">ESPACIO, clic o toque para volar</p>
+    </div>
+  </section>
+
+  <section id="screen-ready" class="layer screen hidden">
+    <div class="ready">
+      <h2>¡PREPÁRATE!</h2>
+      <p>Toca, haz clic o pulsa ESPACIO</p>
+      <div class="tap"></div>
+    </div>
+  </section>
+
+  <section id="screen-paused" class="layer screen dim hidden">
+    <div class="box">
+      <h2>PAUSA</h2>
+      <button class="btn play small" data-action="resume">CONTINUAR</button>
+      <div class="row">
+        <button class="btn toggle" data-sound="music">MÚSICA</button>
+        <button class="btn toggle" data-sound="sfx">SONIDO</button>
+      </div>
+      <button class="btn purple wideb" data-action="menu">MAIN MENU</button>
+    </div>
+  </section>
+
+  <section id="screen-over" class="layer screen dim hidden">
+    <h2 class="title-over">GAME OVER</h2>
+    <div class="box">
+      <div id="res-record" class="record hidden">★ ¡NUEVO RÉCORD! ★</div>
+      <div class="results">
+        <div class="medal-col">
+          <div id="res-medal" class="medal"></div>
+          <small id="res-medal-name"></small>
+        </div>
+        <dl>
+          <dt>PUNTOS</dt><dd id="res-score">0</dd>
+          <dt>MEJOR</dt><dd id="res-best">0</dd>
+          <dt>GEMAS</dt><dd><i class="gem"></i><span id="res-gems">+0</span></dd>
+        </dl>
+      </div>
+      <p id="res-next" class="next"></p>
+      <button class="btn play small" data-action="retry"><i class="ico tri"></i>RETRY</button>
+      <button class="btn purple wideb" data-action="menu">MAIN MENU</button>
+    </div>
+  </section>
+
+  <div id="panel-skins" class="layer screen dim hidden">
+    <div class="box panel">
+      <header><h2>AVES</h2><div class="chip"><i class="gem"></i><span id="shop-gems">0</span></div><button class="btn icon red" data-action="close" aria-label="Cerrar">✕</button></header>
+      <div id="skin-grid" class="scroll grid"></div>
+    </div>
+  </div>
+
+  <div id="panel-ach" class="layer screen dim hidden">
+    <div class="box panel">
+      <header><h2>LOGROS</h2><div class="chip" id="ach-count"></div><button class="btn icon red" data-action="close" aria-label="Cerrar">✕</button></header>
+      <ul id="ach-list" class="scroll"></ul>
+      <p id="stats" class="next"></p>
+    </div>
+  </div>
+
+  <div id="panel-settings" class="layer screen dim hidden">
+    <div class="box panel short">
+      <header><h2>AJUSTES</h2><button class="btn icon red" data-action="close" aria-label="Cerrar">✕</button></header>
+      <div class="scroll opts">
+        <div class="opt"><span>Música</span><button class="btn switch" id="opt-music" data-toggle="music"></button></div>
+        <div class="opt"><span>Efectos de sonido</span><button class="btn switch" id="opt-sfx" data-toggle="sfx"></button></div>
+        <div class="opt"><span>Vibración y temblor</span><button class="btn switch" id="opt-shake" data-toggle="shake"></button></div>
+        <p class="next">ESPACIO / clic / toque: volar<br>ENTER: empezar o reintentar<br>P o ESC: pausa</p>
+        <button class="btn red wideb" id="btn-reset" data-action="reset">BORRAR PROGRESO</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="banner" aria-live="polite"></div>
+  <div id="toasts" aria-live="polite"></div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/obstacles.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
