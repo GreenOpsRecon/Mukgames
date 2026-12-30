@@ -102,7 +102,8 @@ const G=[
 {n:'Neon Rhythm',c:'Música',i:'c/neon-rhythm.jpg',e:'🎵',bg:'#2a0f6b',u:'jugar.html?j=neonrhythm',d:'Juego de ritmo arcade con cuatro carriles, 14 canciones y cinco dificultades. Teclas D F J K o toque.'},
 {n:'Enjambre Nebular',c:'Acción',i:'c/enjambre-nebular.jpg',e:'🛰️',bg:'#2a1266',u:'jugar.html?j=enjambre',d:'Shooter espacial por oleadas: 50 niveles en 10 sectores, 10 jefes, mejoras de disparo y estrellas por nivel. Teclado o toque.'},
 {n:'Snake',c:'Arcade',i:'c/snake.jpg',e:'🐍',bg:'#1f4d1a',u:'jugar.html?j=snake',d:'El clásico de la serpiente en pixel art: come manzanas, sube de nivel y supera tu récord.'},
-{n:'Plumo: Islas del Cielo',c:'Arcade',i:'c/plumo.jpg',e:'🐦',bg:'#1c5f9c',u:'jugar.html?j=plumo',d:'Aletea entre islas flotantes, ruinas y cristales en pixel art. Recoge gemas, desbloquea aves y supera tu récord.'}];
+{n:'Plumo: Islas del Cielo',c:'Arcade',i:'c/plumo.jpg',e:'🐦',bg:'#1c5f9c',u:'jugar.html?j=plumo',d:'Aletea entre islas flotantes, ruinas y cristales en pixel art. Recoge gemas, desbloquea aves y supera tu récord.'},
+{n:'Void Survivors',c:'Supervivencia',i:'c/void-survivors.jpg',e:'👾',bg:'#3a1f7a',u:'jugar.html?j=voidsurvivors',d:'Sobrevive en arenas por oleadas con armas que atacan solas: tienda, sinergias, siete personajes, seis biomas y tres jefes.'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
