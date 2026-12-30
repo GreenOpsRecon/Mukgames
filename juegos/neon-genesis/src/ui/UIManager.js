@@ -1,4 +1,6 @@
 // UIManager: HUD, menús (título, pausa, ajustes, inventario, mapa, misiones, mejoras, tienda), banners y minimapa.
+import { ZONES } from '../world/Zones.js';
+import { PROLOGUE, CHAPTERS } from '../systems/StoryText.js';
 import * as THREE from 'three';
 import { CHARACTERS, xpNeeded } from '../player/CharacterData.js';
 import { SKILLS } from '../player/SkillSystem.js';
@@ -125,6 +127,7 @@ export class UIManager {
     mk('title', `<div class="logo">NEON<span>GENESIS</span></div><div class="tag">ACCIÓN · EXPLORACIÓN · CIBERPUNK ANIME</div><div class="col" id="title-menu"></div><div class="ver">VERTICAL SLICE v0.1 · Three.js</div>`);
     mk('charselect', `<h1>ELIGE TU PROTAGONISTA INICIAL</h1><div class="chargrid" id="chargrid"></div><div class="hint-keys">Podrás cambiar al instante entre ambos con <kbd>TAB</kbd> durante la partida.</div><button class="btn small" id="cs-back">‹ Volver</button>`);
     mk('pause', `<h1>PAUSA</h1><div class="col" id="pause-menu"></div><div class="hint-keys" style="max-width:640px;text-align:center"><kbd>WASD</kbd> mover · <kbd>ESPACIO</kbd> saltar (x2) · <kbd>SHIFT</kbd> dash · <kbd>CTRL</kbd> deslizar · <kbd>CLIC</kbd> disparar · <kbd>CLIC DER.</kbd> bloquear/parada · <kbd>V</kbd> melee · <kbd>Q F R G</kbd> habilidades · <kbd>X</kbd> ultimate · <kbd>TAB</kbd> cambiar · <kbd>1-6</kbd> armas · <kbd>E</kbd> interactuar · <kbd>H</kbd> kit médico · <kbd>N</kbd> célula · <kbd>I</kbd> inventario · <kbd>U</kbd> mejoras · <kbd>J</kbd> misiones · <kbd>M</kbd> mapa<br>Mando: stick izq. mover · stick der. cámara · A saltar · B dash · X melee · Y interactuar · RT disparar · LT bloquear · LB/RB habilidades · D-pad ↑ cambiar</div>`);
+    mk('chapters', `<h1>HISTORIA · CAPÍTULOS</h1><div class="col" id="chap-body" style="max-width:720px;text-align:left"></div><button class="btn small" id="chap-back">‹ Volver</button>`);
     mk('worlds', `<h1>VIAJE ENTRE MUNDOS</h1><div class="col" id="worlds-menu"></div><button class="btn small" id="worlds-back">‹ Volver</button>`);
     mk('settings', `<div class="card win" style="width:min(640px,94vw)"><h2>AJUSTES</h2><div id="settings-body"></div><button class="btn small" id="set-back">‹ Volver</button></div>`);
     mk('inventory', `<div class="card win"><h2>INVENTARIO</h2><div id="inv-body"></div><div class="hint-keys"><kbd>I</kbd> o <kbd>ESC</kbd> para cerrar</div></div>`);
@@ -134,14 +137,14 @@ export class UIManager {
     mk('shop', `<div class="card win"><h2>CHATARRA Y MÁS — TIENDA DE DEX</h2><div style="color:#ffd84a;font-weight:800;margin-bottom:10px" id="shop-cr"></div><div id="shop-body"></div><button class="btn small" id="shop-close">‹ Cerrar</button></div>`);
     mk('gameover', `<h1 style="color:#ff3b6b">SISTEMA CAÍDO</h1><p style="letter-spacing:3px;color:#8a90c8">Ambos protagonistas han sido derrotados.</p><div class="col" id="go-menu"></div>`);
     mk('victory', `<div class="logo" style="font-size:64px;font-weight:900;font-style:italic;letter-spacing:8px;text-shadow:0 0 30px var(--cy),4px 4px 0 var(--mg)">RED RESTAURADA</div><p style="letter-spacing:4px;color:var(--cy)">VERTICAL SLICE COMPLETADO</p><div class="card" style="min-width:420px" id="vic-stats"></div><div class="col" id="vic-menu" style="margin-top:16px"></div>`);
-    $('#worlds-back').onclick = () => this.openScreen('pause'); $('#cs-back').onclick = () => this.openScreen('title'); $('#set-back').onclick = () => this.openScreen(this.prevScreen || 'pause'); $('#shop-close').onclick = () => this.closeScreen();
+    $('#chap-back').onclick = () => this.openScreen('title'); $('#worlds-back').onclick = () => this.openScreen('pause'); $('#cs-back').onclick = () => this.openScreen('title'); $('#set-back').onclick = () => this.openScreen(this.prevScreen || 'pause'); $('#shop-close').onclick = () => this.closeScreen();
     this.screens.addEventListener('click', (e) => { if (e.target.closest('.btn,.tab,.node,.charcard,button')) this.game.audio.sfx('ui'); });
   }
   btn(label, fn, cls = '') { const b = el(`<button class="btn ${cls}">${label}</button>`); b.onclick = fn; return b; }
   openScreen(name) {
     const g = this.game; this.prevScreen = this.screen; $$('.screen').forEach((s) => s.classList.remove('on')); const s = $('#scr-' + name); s.classList.add('on'); this.screen = name;
     if (g.state === 'playing' || g.state === 'dialogue') g.pausedFrom = g.state; if (name !== 'title' && name !== 'charselect' && g.state !== 'title') g.state = 'menu'; if (name === 'title' || name === 'charselect') g.state = 'title';
-    g.input.exitLock(); this.hud.classList.toggle('hidden', name === 'title' || name === 'charselect'); const fn = this['_scr_' + name]; fn?.call(this); g.audio.sfx('uiOpen');
+    g.input.exitLock(); this.hud.classList.toggle('hidden', name === 'title' || name === 'charselect' || (name === 'chapters' && g.state === 'title')); const fn = this['_scr_' + name]; fn?.call(this); g.audio.sfx('uiOpen');
     if (name === 'title') g.audio.setMode('menu');
   }
   closeScreen() {
@@ -152,6 +155,7 @@ export class UIManager {
     const m = $('#title-menu'); m.innerHTML = ''; const g = this.game;
     if (g.save.exists(0)) { const i = g.save.info(0); m.appendChild(this.btn(`Continuar <small style="opacity:.6;font-size:11px">· ${new Date(i.time).toLocaleString()}</small>`, () => g.startGame({ load: true }))); }
     m.appendChild(this.btn('Modo Historia · Nueva partida', () => { if (g.save.exists(0) || g.hasPlayed) { g.save.clear(0); sessionStorage.setItem('ng-new', '1'); location.reload(); } else this.openScreen('charselect'); }));
+    m.appendChild(this.btn('Capítulos de la historia', () => this.openScreen('chapters')));
     m.appendChild(this.btn('Arena de Simulación (supervivencia)', () => { if (g.save.exists(0) || g.hasPlayed) { sessionStorage.setItem('ng-arena', '1'); location.reload(); } else { g.pendingMode = 'arena'; this.openScreen('charselect'); } }));
     m.appendChild(this.btn('Ajustes', () => this.openScreen('settings')));
     m.appendChild(this.btn('Créditos de recursos', () => this.game.dialogue.say([{ who: 'SISTEMA', text: 'Motor: three.js (MIT). Todo el arte, audio y código del juego es original y procedural. Ver ASSET_CREDITS.md.' }]), 'small'));
@@ -186,6 +190,22 @@ export class UIManager {
     const w = $('#inv-w'); for (const id of WEAPON_ORDER) { const W = WEAPONS[id], own = g.weapons.owns(id); const d = el(`<div class="wcard ${own ? '' : 'item off'}"><div class="wi" style="color:${hex(W.color)}">${W.icon}</div><div class="wm"><h4>${W.name}</h4><p>${own ? 'Nivel ' + g.weapons.levels[id] : 'No adquirida'}</p></div></div>`); if (own && g.weapons.id !== id) d.appendChild(this.btn('Equipar', () => { g.weapons.select(id); this._scr_inventory(); }, 'small')); w.appendChild(d); }
   }
   _scr_map() { const L = this.game.level; $('#scr-map h2').textContent = 'MAPA — ' + (L.zone?.name || 'NEO TOKYO').toUpperCase(); this.map.drawFull($('#mapcanvas')); }
+  _scr_chapters() {
+    const b = $('#chap-body'), g = this.game; b.innerHTML = ''; const sv = g.save.exists(0) ? g.save.load(0)?.story : null; const un = new Set(sv?.unlocked || ['neo']), cl = new Set(sv?.cleared || []);
+    for (const z of Object.values(ZONES).filter((z) => z.mode !== 'survival').sort((a, b2) => a.order - b2.order)) {
+      const st = cl.has(z.id) ? '✔ COMPLETADO' : un.has(z.id) ? '▶ DISPONIBLE' : '🔒 BLOQUEADO', open = un.has(z.id);
+      b.appendChild(el(`<div class="qcard ${cl.has(z.id) ? 'done' : ''}" style="${open ? '' : 'opacity:.45'}"><h3>${z.sub}</h3><div style="font-size:13px;color:#fff;margin-bottom:4px">${z.name} · <span style="color:#ffd84a">${st}</span></div><div style="font-size:12px;color:var(--dim)">${open ? CHAPTERS[z.id] : 'Avanza en la historia para descubrir este capítulo.'}</div></div>`));
+    }
+  }
+  /** Tarjetas a pantalla completa (prólogo). Espacio/clic avanza; Esc salta todo. */
+  storyCards(cards, done) {
+    const d = el('<div id="prologue" style="position:fixed;inset:0;z-index:60;background:#05030f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8vw;cursor:pointer;transition:opacity .6s"></div>'); document.body.appendChild(d);
+    let i = -1, timer = null, over = false;
+    const end = () => { if (over) return; over = true; clearTimeout(timer); removeEventListener('keydown', key, true); d.style.opacity = 0; setTimeout(() => { d.remove(); done && done(); }, 500); };
+    const next = () => { clearTimeout(timer); if (++i >= cards.length) return end(); const c = cards[i]; d.innerHTML = `<div style="font:700 clamp(28px,5vw,60px) var(--disp,Orbitron,sans-serif);letter-spacing:.2em;color:#35d8ff;text-shadow:0 0 30px #35d8ff88;animation:fadein 1.2s">${c.t}</div><p style="max-width:760px;margin-top:28px;font-size:clamp(15px,2vw,22px);line-height:1.6;color:#d8d4ff;animation:fadein 2s">${c.s}</p><div style="position:absolute;bottom:6vh;font-size:12px;color:#8a85b8">[ESPACIO] continuar · [ESC] saltar · ${i + 1}/${cards.length}</div>`; timer = setTimeout(next, 7000); };
+    const key = (e) => { if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } else if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); next(); } };
+    addEventListener('keydown', key, true); d.onclick = next; next();
+  }
   _scr_worlds() {
     const m = $('#worlds-menu'), g = this.game; m.innerHTML = '';
     for (const z of g.story.listWorlds()) { const cur = g.level.zoneId === z.id, tag = z.mode === 'survival' ? 'SUPERVIVENCIA' : g.story.cleared.has(z.id) ? 'COMPLETADO' : 'CAP. ' + (z.order + 1); const b = this.btn(`${z.name} <small style="opacity:.6;font-size:11px">· ${tag}${cur ? ' · AQUÍ' : ''}</small>`, () => { if (cur) return; this.closeScreen(); g.enterZone(z.id); }); if (cur) b.disabled = true; m.appendChild(b); }

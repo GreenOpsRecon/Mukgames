@@ -209,13 +209,38 @@ function beastModel() {
   return { root, radius: 0.85, height: 1.5, center: 0.8, animate(dt, e) { const sp = e.speedNow || 0; if (e.biting || sp > 5) play('Run', Math.max(1.1, sp / 6)); else if (sp > 0.5) play('Walk', Math.max(0.8, sp / 2.5)); else play('Survey', 1); mixer.update(dt); root.rotation.x = e.airborne ? -0.4 : 0; } };
 }
 
-// ---------- Dron: Kenney «enemy-flying» (CC0/MIT) con aro neón y animación de balanceo ----------
+// ---------- Dron de combate (diseño propio, procedural): casco aerodinámico, 4 rotores con carenado, cañones y ojo-lente ----------
 function droneModel() {
-  const gl = skClone(ASSETS.drone.scene), root = new THREE.Group(); gl.scale.setScalar(1.9); gl.position.y = -0.55; root.add(gl);
-  toon(gl, { tint: 0xffb8a8, rim: 0xff5a3d });
-  const ring = mk(new THREE.TorusGeometry(0.62, 0.035, 8, 28), neonMat(0xff5a3d, 2.2), { outline: 0 }); ring.rotation.x = Math.PI / 2; root.add(ring);
-  const eye = mk(new THREE.SphereGeometry(0.1, 10, 8), neonMat(0xff3030, 3), { outline: 0 }); eye.position.set(0, 0.05, 0.62); root.add(eye);
-  return { root, radius: 0.62, height: 1.1, center: 0.0, animate(dt, e, t) { ring.rotation.z += dt * 2.2; gl.rotation.z = Math.sin(t * 2) * 0.08 + e.bank * 0.4; gl.position.y = -0.55 + Math.sin(t * 3) * 0.04; } };
+  const root = new THREE.Group(); const hull = toonMat({ color: 0x3a3f66, rim: 0xff5a3d, rimStrength: 0.8 }), dark = toonMat({ color: 0x14162a, rim: 0xff5a3d, rimStrength: 0.6 }), plate = toonMat({ color: 0x6a4a5a, rim: 0xff8a5a, rimStrength: 0.7 });
+  const hot = neonMat(0xff5a3d, 3), red = neonMat(0xff2a2a, 3.6);
+  const body = new THREE.Group(); root.add(body);
+  const shell = mk(new THREE.SphereGeometry(0.42, 16, 12), hull); shell.scale.set(1, 0.72, 1.25); body.add(shell);
+  const top = mk(new THREE.SphereGeometry(0.34, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), plate); top.position.y = 0.12; top.scale.set(1, 0.7, 1.2); body.add(top);
+  const belly = mk(new THREE.CylinderGeometry(0.2, 0.28, 0.14, 8), dark); belly.position.y = -0.28; body.add(belly);
+  // ojo: bisel, lente y pupila que sigue al objetivo
+  const bez = mk(new THREE.TorusGeometry(0.2, 0.04, 8, 20), dark, { outline: 0.015 }); bez.position.set(0, 0.02, 0.5); body.add(bez);
+  const lens = mk(new THREE.SphereGeometry(0.16, 14, 10), red, { outline: 0 }); lens.position.set(0, 0.02, 0.5); lens.scale.z = 0.6; body.add(lens);
+  const iris = mk(new THREE.TorusGeometry(0.1, 0.012, 6, 18), neonMat(0xffffff, 2), { outline: 0 }); iris.position.set(0, 0.02, 0.56); body.add(iris);
+  // cañones gemelos bajo el casco
+  for (const x of [-0.14, 0.14]) { const g = mk(new THREE.CylinderGeometry(0.035, 0.045, 0.45, 6), dark, { outline: 0.012 }); g.rotation.x = Math.PI / 2; g.position.set(x, -0.2, 0.42); body.add(g); const tp = mk(new THREE.SphereGeometry(0.04, 6, 5), hot, { outline: 0 }); tp.position.set(x, -0.2, 0.66); body.add(tp); }
+  // antena
+  const ant = mk(new THREE.CylinderGeometry(0.01, 0.01, 0.4, 5), dark, { outline: 0 }); ant.position.set(-0.16, 0.42, -0.3); ant.rotation.z = 0.2; body.add(ant); const blink = mk(new THREE.SphereGeometry(0.035, 6, 5), red, { outline: 0 }); blink.position.set(-0.2, 0.62, -0.3); body.add(blink);
+  // 4 brazos con rotores carenados
+  const rotors = []; const glows = [];
+  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    const arm = mk(new THREE.BoxGeometry(0.62, 0.05, 0.06), dark, { outline: 0.012 }); arm.position.set(x * 0.38, 0.05, z * 0.34); arm.rotation.y = x * z * 0.65; body.add(arm);
+    const pod = new THREE.Group(); pod.position.set(x * 0.68, 0.1, z * 0.56); body.add(pod);
+    const duct = mk(new THREE.TorusGeometry(0.2, 0.03, 8, 20), plate, { outline: 0.012 }); duct.rotation.x = Math.PI / 2; pod.add(duct);
+    const rot = mk(new THREE.CylinderGeometry(0.19, 0.19, 0.012, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff8a60).multiplyScalar(1.4), transparent: true, opacity: 0.35, depthWrite: false }), { outline: 0 }); pod.add(rot); rotors.push(rot);
+    const blade = mk(new THREE.BoxGeometry(0.38, 0.01, 0.03), dark, { outline: 0 }); pod.add(blade); rotors.push(blade);
+    const gl = mk(new THREE.ConeGeometry(0.1, 0.22, 8, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff6a3a).multiplyScalar(1.8), transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }), { outline: 0 }); gl.position.y = -0.18; gl.rotation.x = Math.PI; pod.add(gl); glows.push(gl);
+  }
+  const ring = mk(new THREE.TorusGeometry(0.62, 0.025, 8, 28), hot, { outline: 0 }); ring.rotation.x = Math.PI / 2; ring.position.y = -0.05; root.add(ring);
+  return { root, radius: 0.62, height: 1.1, center: 0.0, animate(dt, e, t) {
+    rotors.forEach((r, i) => (r.rotation.y += dt * (i % 2 ? 55 : 40))); ring.rotation.z += dt * 2.2; glows.forEach((g, i) => g.scale.set(1, 1 + Math.sin(t * 22 + i) * 0.25, 1));
+    body.rotation.z = Math.sin(t * 2) * 0.07 + (e.bank || 0) * 0.4; body.rotation.x = Math.min(0.3, (e.speedNow || 0) * 0.03); body.position.y = Math.sin(t * 3) * 0.04;
+    const aim = e.state === 'engage' || e.aggro; lens.scale.setScalar(0.9 + Math.sin(t * (aim ? 14 : 4)) * 0.12); iris.rotation.z += dt * 3; blink.visible = Math.sin(t * 7) > 0;
+  } };
 }
 function mkAdd(root, gl, out) { return (o, bone, off, extra = {}) => { root.add(o); const b = gl.getObjectByName(bone); if (b) out.push({ obj: o, bone: b, off: new THREE.Vector3(...off), ...extra }); }; }
 function mechExtras(root, gl, h, glowC) {
@@ -307,7 +332,7 @@ export function applyProModels() {
 
   if (robotGltf) ENEMY_MODELS.boss = () => robotModel({ height: 5.4, tint: 0x3a0f22, glowC: 0xff3b6b, radius: 1.9, timeScale: 0.7, extras: bossExtras });
   if (ASSETS.fox) ENEMY_MODELS.beast = beastModel;
-  if (ASSETS.drone) ENEMY_MODELS.drone = droneModel;
+  ENEMY_MODELS.drone = droneModel;
 }
 
 // ---------- Modelos de los enemigos nuevos (fallback procedural; se sustituyen por GLB en applyProModels) ----------

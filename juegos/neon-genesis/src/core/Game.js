@@ -1,4 +1,5 @@
 // Game: orquesta todos los sistemas y el bucle principal. Estados: loading | title | playing | dialogue | menu.
+import { PROLOGUE } from '../systems/StoryText.js';
 import { preloadVrm } from '../player/VrmCharacter.js';
 import { loadAssets } from '../render/Assets.js';
 import { preloadRobot, applyRobotModels, applyProModels } from '../enemies/EnemyModels.js';
@@ -73,7 +74,7 @@ export class Game {
     this.player.root.visible = true; this.switcher.switchTo(start, { silent: true, force: true }); this.party.active = this.party.members[start]; this.player.refreshWeaponModel(); this.switcher.presented.add(start);
     if (mode === 'arena') { this.switcher.presented.add('akira'); this.state = 'playing'; this.enterZone('arena', { first: true }); this.input.requestLock(); return; }
     this.player.teleport(this.level.spawn, Math.PI); this.state = 'playing';
-    this.cinematics.intro(() => { this.cinematics.present(start); setTimeout(() => this.dialogue.say([{ who: 'MIRA', text: `¿Me recibís? Soy Mira. Venid a verme a la plaza: estoy junto al globo holográfico. [E] para hablar.` }], null, { pause: false }), 2800); });
+    this.ui.storyCards(PROLOGUE, () => this.cinematics.intro(() => { this.cinematics.present(start); setTimeout(() => this.dialogue.say([{ who: 'MIRA', text: `¿Me recibís? Soy Mira. Venid a verme a la plaza: estoy junto al globo holográfico. [E] para hablar.` }], null, { pause: false }), 2800); }));
     this.audio.setMode('explore'); this.input.requestLock(); this.ui.toast('Mueve con WASD · Salta con ESPACIO (doble salto) · SHIFT dash');
   }
   // ================================================== Mundos (Modo Historia)
