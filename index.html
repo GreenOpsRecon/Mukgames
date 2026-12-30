@@ -98,7 +98,8 @@ const G=[
 {n:'Zombie Survival',c:'Supervivencia',i:'c/zombie-survival.jpg',e:'🧟',bg:'#1c2433',u:'jugar.html?j=zombiesurvival',d:'Supervivencia top-down por oleadas infinitas: 5 mapas, 13 armas, jefes cada 10 oleadas, base con almacén y checkpoints cada 50.'},
 {n:'Kirin Arena',c:'Lucha',i:'c/kirin-arena.jpg',e:'🥋',bg:'#2a1450',u:'jugar.html?j=kirinarena',d:'Juego de lucha arcade anime: 8 luchadores, 6 escenarios, combos, ultimates, entrenamiento, versus 2P y supervivencia.'},
 {n:'Pico y el Prisma Roto',c:'Plataformas',i:'c/pico-prisma.jpg',e:'🏮',bg:'#3a1a5e',u:'jugar.html?j=pico',d:'Plataformas en pixel art: 15 niveles, 3 mundos y 3 jefes. Cambia el Tinte entre ámbar y cian para atravesar bloques y trampas.'},
-{n:'Neon Genesis',c:'Acción',i:'c/neon-genesis.jpg',e:'⚡',bg:'#1a0b3a',u:'jugar.html?j=neongenesis',d:'Acción y aventura 3D anime ciberpunk: Kai y Akira, 5 mundos con modo historia, 4 jefes, 10 tipos de enemigos y arena de supervivencia.'}];
+{n:'Neon Genesis',c:'Acción',i:'c/neon-genesis.jpg',e:'⚡',bg:'#1a0b3a',u:'jugar.html?j=neongenesis',d:'Acción y aventura 3D anime ciberpunk: Kai y Akira, 5 mundos con modo historia, 4 jefes, 10 tipos de enemigos y arena de supervivencia.'},
+{n:'Neon Rhythm',c:'Música',i:'c/neon-rhythm.jpg',e:'🎵',bg:'#2a0f6b',u:'jugar.html?j=neonrhythm',d:'Juego de ritmo arcade con cuatro carriles, 14 canciones y cinco dificultades. Teclas D F J K o toque.'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
