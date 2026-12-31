@@ -105,7 +105,8 @@ const G=[
 {n:'Emberhold',c:'Estrategia',i:'c/emberhold.jpg',e:'🏰',bg:'#5a1a2a',u:'jugar.html?j=emberhold',d:'Defiende la última fortaleza con arco y magia: oleadas, jefes, hechizos y mejoras. Ratón o toque.'},
 {n:'Grow Shop Simulator',c:'Gestión',i:'c/growshop.jpg',e:'🌿',bg:'#1f4d2b',a:1,u:'jugar.html?j=growshop',d:'Lleva tu grow shop en 3D en primera persona: repón, cobra, cultiva variedades y amplía el local. En ordenador o en móvil.'},
 {n:'Streamer Life Simulator',c:'Gestión',i:'c/streamer-life.jpg',e:'🎥',bg:'#3a1f7a',u:'jugar.html?j=streamerlife',d:'De desconocido a leyenda del streaming: vive en tu cuarto en 3D, haz directos, mejora tu setup y llega al millón. Para ordenador (teclado y ratón).'},
-{n:'Deadfall',c:'Supervivencia',i:'c/deadfall.jpg',e:'🚐',bg:'#2b2a22',u:'jugar.html?j=deadfall',d:'Supervivencia zombi 3D en una Catarroja abandonada: saquea, fabrica, construye tu base, cumple misiones y recupera vehículos. Ordenador o móvil.'}];
+{n:'Deadfall',c:'Supervivencia',i:'c/deadfall.jpg',e:'🚐',bg:'#2b2a22',u:'jugar.html?j=deadfall',d:'Supervivencia zombi 3D en una Catarroja abandonada: saquea, fabrica, construye tu base, cumple misiones y recupera vehículos. Ordenador o móvil.'},
+{n:'NEON COAST: Open World Racing',p:'62% 70%',c:'Coches',i:'c/neon-coast.jpg',e:'🌴',bg:'#c2185b',u:'jugar.html?j=neoncoast',d:'Carreras arcade 3D en mundo abierto: seis zonas, 12 coches, derrape, nitro, garaje y 22 eventos. Ordenador o móvil.'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

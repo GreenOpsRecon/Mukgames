@@ -30,7 +30,8 @@ const JUEGOS={
   emberhold:{src:'juegos/emberhold/index.html',claves:['emberhold.save']},
   growshop:{src:'juegos/grow-shop/index.html',claves:['savia:save:']},
   streamerlife:{src:'juegos/streamer-life/index.html',claves:['sls-save','sls-achievements']},
-  deadfall:{src:'juegos/deadfall/index.html',claves:['deadfall.']}
+  deadfall:{src:'juegos/deadfall/index.html',claves:['deadfall.']},
+  neoncoast:{src:'juegos/neon-coast/index.html',claves:['neon-coast-'],sinRanking:true}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
