@@ -20,6 +20,7 @@ export const QUALITY = {
 export class Settings {
   constructor() {
     this.data = { ...DEFAULTS };
+    if (matchMedia('(pointer: coarse)').matches) this.data.quality = 'low'; // móviles: rendimiento primero
     try { Object.assign(this.data, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* ignora */ }
   }
   get(k) { return this.data[k]; }

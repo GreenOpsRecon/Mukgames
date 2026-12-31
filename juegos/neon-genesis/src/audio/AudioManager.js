@@ -20,7 +20,10 @@ export class AudioManager {
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; this.delay.connect(lp); lp.connect(fb); fb.connect(this.delay); this.delay.connect(wet); wet.connect(this.musicG);
     // capas
     this.layers = {}; for (const k of ['drums', 'bass', 'pad', 'arp', 'lead']) { const g = c.createGain(); g.gain.value = 0; g.connect(this.musicG); this.layers[k] = g; }
-    this.applyVolumes(); this.timer = setInterval(() => this._sched(), 30);
+    this.applyVolumes();
+    const m = this.mode || 'menu'; this.mode = null; this.setMode(m); // aplica el modo pedido antes de existir el audio
+    this.nextT = c.currentTime + 0.05; this.step = this.step || 0;
+    this.timer = setInterval(() => this._sched(), 30);
   }
   applyVolumes() {
     if (!this.ctx) return; const s = this.settings, t = this.ctx.currentTime;

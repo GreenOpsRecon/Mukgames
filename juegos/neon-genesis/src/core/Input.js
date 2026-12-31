@@ -73,6 +73,7 @@ export class Input {
     if (this.isDown('forward')) y += 1; if (this.isDown('back')) y -= 1;
     if (this.isDown('right')) x += 1;   if (this.isDown('left')) x -= 1;
     if (this.pad) { x += this.pad.lx; y -= this.pad.ly; }
+    if (this.touch) { x += this.touch.x; y += this.touch.y; }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
     return { x, y };
   }
