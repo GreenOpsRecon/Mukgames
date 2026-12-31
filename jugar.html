@@ -31,7 +31,9 @@ const JUEGOS={
   growshop:{src:'juegos/grow-shop/index.html',claves:['savia:save:']},
   streamerlife:{src:'juegos/streamer-life/index.html',claves:['sls-save','sls-achievements']},
   deadfall:{src:'juegos/deadfall/index.html',claves:['deadfall.']},
-  neoncoast:{src:'juegos/neon-coast/index.html',claves:['neon-coast-'],sinRanking:true}
+  neoncoast:{src:'juegos/neon-coast/index.html',claves:['neon-coast-'],sinRanking:true},
+  // Guarda la partida en archivos del navegador, no en localStorage: sin nube ni ranking
+  crowns:{src:'juegos/crowns-of-eternity/index.html',sinRanking:true}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
@@ -39,10 +41,10 @@ if(!g)location.replace('./');else{
   MKCuenta.boton(document.getElementById('cta'));
   document.getElementById('rk').href='rankings.html?j='+id;
   if(g.sinRanking)document.getElementById('rk').style.display='none';
-  MKCuenta.sincronizar(id,{claves:g.claves,excluir:g.excluir,modo:g.modo||'ultimo',
+  (!g.claves?Promise.resolve():MKCuenta.sincronizar(id,{claves:g.claves,excluir:g.excluir,modo:g.modo||'ultimo',
     // El juego se descarga antes de escribir la partida de la nube, para que no la pise al cerrarse
     antes:()=>f.getAttribute('src')&&new Promise(r=>{f.onload=()=>{f.onload=null;r()};f.src='about:blank'}),
     alCargar(){if(f.getAttribute('src')==='about:blank')f.src=g.src}
-  }).then(()=>{f.src=g.src});
+  })).then(()=>{f.src=g.src});
 }
 </script>

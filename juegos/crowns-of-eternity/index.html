@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Crowns of Eternity</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140e08;color:#f3e9d2;font:500 17px/1.45 system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(24px,6vw) max(28px,7vh);background:linear-gradient(#140e0800 25%,#140e08f0 74%),url(portada.jpg) 50% 45%/cover #140e08;transition:opacity .5s;overflow:auto}
+#cover.off{opacity:0;pointer-events:none}
+h1{font:700 clamp(34px,7vw,74px)/1 Georgia,serif;color:#f0c35a;margin:0 0 12px}
+p{margin:0 0 14px;max-width:36em}
+#bar{height:6px;background:#ffffff33;border-radius:3px;max-width:520px;overflow:hidden;flex:none}
+#bar i{display:block;height:100%;width:0;background:#f0c35a}
+#note{margin:10px 0 0;min-height:1.4em}
+button{font:700 22px Georgia,serif;color:#1c1206;background:#f0c35a;border:0;border-radius:12px;padding:12px 44px;min-height:54px;max-width:520px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button[hidden]{display:none}
+a{color:inherit;font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Juego Crowns of Eternity"></canvas>
+<div id="cover">
+<h1>Crowns of Eternity</h1>
+<p>Levanta una aldea medieval, hazla imperio: economía, investigación, ejércitos, batallas en 3D y conquista. Pensado para ordenador, con ratón y teclado. La partida se guarda en este navegador.</p>
+<div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
+<button id="play" hidden>Jugar</button>
+<p id="note" aria-live="polite">Descargando el juego…</p>
+<a href="CREDITOS.txt">Créditos y licencias</a>
+</div>
+<script src="motor.js"></script>
+<script>
+{
+// Los archivos grandes van en trozos (el alojamiento limita el tamaño por archivo); aquí se vuelven a unir.
+const PIECES = {"index.pck": [{"file": "index-pck-ed3633a6-0.bin", "size": 15484340}], "index.wasm": [{"file": "index-wasm-40700b53-0.bin", "size": 25165824}, {"file": "index-wasm-40700b53-1.bin", "size": 12520726}]};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":15484340,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
+const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
+let got = 0;
+const fail = e => { console.error(e); $('note').textContent = 'No se ha podido arrancar: ' + (e && e.message || e); $('cover').classList.remove('off'); };
+async function piece(p, tries = 3) {
+	let mine = 0;
+	try {
+		const r = await realFetch(p.file);
+		if (!r.ok) throw new Error(p.file + ' (' + r.status + ')');
+		const chunks = [], reader = r.body.getReader();
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			chunks.push(value); mine += value.length; got += value.length;
+			$('bar').firstChild.style.width = 100 * got / total + '%';
+			$('note').textContent = 'Descargando ' + (got / 1e6).toFixed(0) + ' de ' + (total / 1e6).toFixed(0) + ' MB';
+		}
+		if (mine !== p.size) throw new Error(p.file + ' incompleto');
+		return new Blob(chunks);
+	} catch (e) {
+		got -= mine;
+		if (tries > 1) return piece(p, tries - 1);
+		throw e;
+	}
+}
+window.fetch = (what, opts) => {
+	const name = String(what && what.url || what).split('?')[0].split('/').pop();
+	if (!ready[name]) return realFetch(what, opts);
+	return ready[name].then(b => new Response(b, { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream', 'Content-Length': b.size } }));
+};
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) fail('a este navegador le falta ' + missing.join(', '));
+else {
+	for (const name in PIECES)
+		ready[name] = Promise.all(PIECES[name].map(p => piece(p))).then(b => new Blob(b, { type: name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' }));
+	Promise.all(Object.values(ready)).then(() => {
+		$('bar').style.display = 'none'; $('play').hidden = false; $('note').textContent = '';
+	}).catch(fail);
+}
+$('play').addEventListener('click', () => {
+	$('play').hidden = true; $('note').textContent = 'Preparando el reino…';
+	new Engine(CONFIG).startGame({ canvas: $('canvas'), onPrintError: (...a) => console.error(...a) })
+		.then(() => { $('cover').classList.add('off'); $('canvas').focus(); }).catch(fail);
+});
+addEventListener('contextmenu', e => e.preventDefault());
+$('canvas').addEventListener('webglcontextlost', () => fail('el navegador se ha quedado sin memoria gráfica. Recarga la página'));
+}
+</script>
+</body>
+</html>
