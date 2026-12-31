@@ -27,7 +27,7 @@ a{color:#8fe6da}
 <div id="cover">
 <h1>Legends of the Forgotten Tides</h1>
 <p>Aventura pirata 3D en mundo abierto: navega, explora islas, recluta tripulación y busca el Corazón de la Marea.</p>
-<p><small>Para ordenador con teclado y ratón. WASD mover · E interactuar · F desembarcar · clic atacar o disparar · Tab menú · M mapa · Esc suelta el ratón. <a href="CREDITOS.txt" target="_blank">Créditos</a></small></p>
+<p><small>En móvil, en horizontal y con botones táctiles. En ordenador: WASD mover · E interactuar · F desembarcar · clic atacar o disparar · Tab menú · M mapa · Esc suelta el ratón. <a href="CREDITOS.txt" target="_blank">Créditos</a></small></p>
 <div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
 <button id="play" hidden>Jugar</button>
 <p id="note" aria-live="polite">Descargando el juego…</p>
@@ -79,12 +79,7 @@ const load = () => {
 const missing = Engine.getMissingFeatures({ threads: false });
 if (!window.DecompressionStream) fail('este navegador es demasiado antiguo');
 else if (missing.length) fail('a este navegador le falta ' + missing.join(', '));
-else if (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) {
-	// sin teclado ni ratón no se puede jugar: no gastamos datos sin permiso
-	$('bar').style.display = 'none'; $('play').hidden = false; $('play').textContent = 'Descargar igualmente';
-	$('note').textContent = 'Este juego necesita teclado y ratón. Ábrelo en un ordenador.';
-	$('play').addEventListener('click', () => { $('play').hidden = true; $('play').textContent = 'Jugar'; $('bar').style.display = ''; load(); }, { once: true });
-} else load();
+else load();
 $('play').addEventListener('click', () => {
 	if (!ready['index.pck']) return;
 	$('play').hidden = true; $('note').textContent = 'Levando anclas… puede tardar un poco la primera vez.';
@@ -95,5 +90,6 @@ addEventListener('contextmenu', e => e.preventDefault());
 $('canvas').addEventListener('webglcontextlost', () => fail('el navegador se ha quedado sin memoria gráfica. Recarga la página'));
 }
 </script>
+<script src="../../tactil.js" data-juego="tides"></script>
 </body>
 </html>

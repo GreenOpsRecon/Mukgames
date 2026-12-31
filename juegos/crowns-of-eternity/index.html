@@ -25,7 +25,7 @@ a{color:inherit;font-size:14px}
 <canvas id="canvas" tabindex="0" aria-label="Juego Crowns of Eternity"></canvas>
 <div id="cover">
 <h1>Crowns of Eternity</h1>
-<p>Levanta una aldea medieval, hazla imperio: economía, investigación, ejércitos, batallas en 3D y conquista. Pensado para ordenador, con ratón y teclado. La partida se guarda en este navegador.</p>
+<p>Levanta una aldea medieval, hazla imperio: economía, investigación, ejércitos, batallas en 3D y conquista. Con ratón y teclado en ordenador, o con botones táctiles en móvil (en horizontal). La partida se guarda en este navegador.</p>
 <div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
 <button id="play" hidden>Jugar</button>
 <p id="note" aria-live="polite">Descargando el juego…</p>
@@ -85,5 +85,6 @@ addEventListener('contextmenu', e => e.preventDefault());
 $('canvas').addEventListener('webglcontextlost', () => fail('el navegador se ha quedado sin memoria gráfica. Recarga la página'));
 }
 </script>
+<script src="../../tactil.js" data-juego="crowns"></script>
 </body>
 </html>
