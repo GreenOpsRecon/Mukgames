@@ -6,7 +6,7 @@ header{flex-wrap:wrap;display:flex;gap:8px;padding:5px 8px;align-items:center}he
 iframe{flex:1;border:0;width:100%}</style>
 <header data-mk><a href="./">← Juegos</a><a id="rk" href="rankings.html">🏆</a><span id="cta"></span></header>
 <iframe id="juego" title="Juego" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
-<script src="pantalla.js"></script><script src="config.js"></script><script src="cuenta.js"></script>
+<script src="pantalla.js"></script><script src="crowns.js"></script><script src="config.js"></script><script src="cuenta.js"></script>
 <script>
 const JUEGOS={
   neonrhythm:{src:'juegos/neon-rhythm/index.html',claves:['neon-rhythm.records']},
@@ -31,17 +31,18 @@ const JUEGOS={
   growshop:{src:'juegos/grow-shop/index.html',claves:['savia:save:']},
   streamerlife:{src:'juegos/streamer-life/index.html',claves:['sls-save','sls-achievements']},
   deadfall:{src:'juegos/deadfall/index.html',claves:['deadfall.']},
-  neoncoast:{src:'juegos/neon-coast/index.html',claves:['neon-coast-'],sinRanking:true},
-  // Guarda la partida en archivos del navegador, no en localStorage: sin nube ni ranking
-  crowns:{src:'juegos/crowns-of-eternity/index.html',sinRanking:true},
-  capitalcity:{src:'juegos/capital-city/index.html',claves:['capitalcity.'],sinRanking:true},
-  footballultimate:{src:'juegos/football-ultimate/index.html',claves:['football-ultimate.'],sinRanking:true},
-  eternalis:{src:'juegos/eternalis/index.html',claves:['eternalis.save'],sinRanking:true},
-  forgottentides:{src:'juegos/forgotten-tides/index.html',claves:['forgotten-tides.'],sinRanking:true}
+  neoncoast:{src:'juegos/neon-coast/index.html',claves:['neon-coast-']},
+  // Guarda la partida en archivos del navegador (no hay copia en la nube): crowns.js saca de ahí la puntuación
+  crowns:{src:'juegos/crowns-of-eternity/index.html',claves:['crowns.ranking']},
+  capitalcity:{src:'juegos/capital-city/index.html',claves:['capitalcity.']},
+  footballultimate:{src:'juegos/football-ultimate/index.html',claves:['football-ultimate.']},
+  eternalis:{src:'juegos/eternalis/index.html',claves:['eternalis.save']},
+  forgottentides:{src:'juegos/forgotten-tides/index.html',claves:['forgotten-tides.']}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
 if(!g)location.replace('./');else{
+  if(id==='crowns')MKCrowns();
   MKCuenta.boton(document.getElementById('cta'));
   document.getElementById('rk').href='rankings.html?j='+id;
   if(g.sinRanking)document.getElementById('rk').style.display='none';
