@@ -1,0 +1,57 @@
+# Legends of the Forgotten Tides · créditos de recursos
+
+Todos los recursos de terceros incluidos son **CC0 1.0** (dominio público). La atribución no es obligatoria; se indica igualmente.
+Solo aparecen aquí los recursos que el juego usa de verdad.
+
+## Motor
+| Recurso | Licencia | Fuente |
+|---|---|---|
+| Godot Engine 4.4.1 | MIT | https://godotengine.org |
+
+## Modelos y texturas · Poly Haven (https://polyhaven.com)
+Cada recurso está en `https://polyhaven.com/a/<id>`.
+
+| id | Autoría | Uso |
+|---|---|---|
+| dutch_ship_medium | James Ray Cock, Rico Cilliers, Nicolò Zubbini | Bergantín |
+| ship_pinnace | James Ray Cock, Rico Cilliers, Nicolò Zubbini, Yann Kervran | Fragata |
+| dutch_ship_large_01 | James Ray Cock, Rico Cilliers, Nicolò Zubbini | Galeón |
+| treasure_chest (simplificado con gltfpack) | Rico Cilliers | Cofres |
+| wine_barrel_01 | James Ray Cock | Barriles |
+| wooden_crate_01 | James Ray Cock | Cajas |
+| lambis_shell | Kuutti Siitonen | Figura de proa |
+| stone_fire_pit | Sebastian Platen | Hogueras |
+| coast_sand_01 | Rob Tuytel | Arena |
+| brown_planks_05 | Rob Tuytel | Madera |
+| leafy_grass | Charlotte Baglioni | Hierba |
+| rock_face_03 | Dario Barresi, Rico Cilliers | Roca |
+| dark_rock_02 | Amal Kumar | Roca oscura |
+| mossy_stone_wall | Amal Kumar | Sillería |
+
+## Personajes, animaciones y fauna · Quaternius (https://quaternius.com)
+| Recurso | Uso | Fuente |
+|---|---|---|
+| Universal Animation Library | Maniquí y animaciones de todos los personajes (recoloreado y vestido por código) | https://opengameart.org/content/universal-animation-library |
+| Animated Fish Pack | Peces, delfines, tiburones y ballena | https://opengameart.org/content/animated-fish |
+
+## Sonido y música · OpenGameArt (https://opengameart.org/content/…)
+| Página | Publicado por | Uso |
+|---|---|---|
+| beach-ocean-waves | qubodup | Oleaje |
+| 100-cc0-sfx | rubberduck | Efectos |
+| 100-cc0-metal-and-wood-sfx | rubberduck | Metal y madera |
+| 30-cc0-sfx-loops | rubberduck | Agua corriente |
+| rain-long-thunder | WuxiaScrub | Tormenta |
+| wind-whoosh-loop | SketchMan3 | Viento |
+| seagulls-at-war-1-2 | Spring Spring | Gaviotas |
+| i-think-id-stay-jungle-chill | Emmntt | Ambiente de selva |
+| pirate-adventure | Eldritch Grim | Música de navegación |
+| merchants-and-sea-salt | NBJDLukasAbsolute | Música del puerto |
+| chest-of-adventure | Eldritch Grim | Música de mazmorra |
+
+## Generado por código en este proyecto
+Océano, cielo, velas, terreno, islas, arcos y agujas de roca, vegetación, corales, pueblo, ruinas, mazmorras, bote,
+cangrejos, bestias, kraken, vestuario de los personajes, interfaz y mapa.
+
+## Licencia del motor
+Godot Engine · (c) 2014-present Godot Engine contributors · (c) 2007-2014 Juan Linietsky, Ariel Manzur · MIT · https://godotengine.org/license

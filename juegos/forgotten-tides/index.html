@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Legends of the Forgotten Tides</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#06151f;color:#f6ecd4;font:500 18px/1.45 Georgia,serif;user-select:none;-webkit-user-select:none}
+#canvas{position:fixed;inset:0;display:block;outline:none}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(20px,6vw) max(20px,6vh);background:linear-gradient(#06151f00 25%,#06151feb 78%),url(portada.jpg) 50% 40%/cover #06151f;transition:opacity .5s;overflow:auto}
+#cover.off{opacity:0;pointer-events:none}
+h1{font-size:clamp(30px,6vw,62px);line-height:1;margin:0 0 10px;color:#ffd87a;text-shadow:0 3px 14px #000a}
+p{margin:0 0 12px;max-width:44em;text-shadow:0 1px 6px #000c}
+small{opacity:.85}
+#bar{height:7px;background:#ffffff33;border-radius:4px;max-width:520px;overflow:hidden;flex:none}
+#bar i{display:block;height:100%;width:0;background:#24c7b4}
+#note{margin:8px 0 0;min-height:1.4em}
+button{font:700 24px Georgia,serif;color:#06151f;background:#ffd87a;border:0;border-radius:12px;padding:12px 40px;min-height:54px;max-width:520px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button[hidden]{display:none}
+a{color:#8fe6da}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Juego Legends of the Forgotten Tides"></canvas>
+<div id="cover">
+<h1>Legends of the Forgotten Tides</h1>
+<p>Aventura pirata 3D en mundo abierto: navega, explora islas, recluta tripulación y busca el Corazón de la Marea.</p>
+<p><small>Para ordenador con teclado y ratón. WASD mover · E interactuar · F desembarcar · clic atacar o disparar · Tab menú · M mapa · Esc suelta el ratón. <a href="CREDITOS.txt" target="_blank">Créditos</a></small></p>
+<div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
+<button id="play" hidden>Jugar</button>
+<p id="note" aria-live="polite">Descargando el juego…</p>
+</div>
+<script src="index.js"></script>
+<script>
+{
+// Los archivos grandes van en trozos; aquí se vuelven a unir.
+const PIECES = {"index.pck": [{"file": "index-pck-350ad8d8-0.bin", "size": 25165824}, {"file": "index-pck-1576c6c2-1.bin", "size": 23874008}], "index.wasm": [{"file": "index-wasm-e06c0d78-0.bin", "size": 9387768}]};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 50986048, "index.wasm": 43699190}, "focusCanvas": true, "gdextensionLibs": []};
+const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
+const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
+let got = 0;
+const fail = e => { console.error(e); $('note').textContent = 'No se ha podido arrancar: ' + (e && e.message || e); $('cover').classList.remove('off'); };
+async function piece(p, tries = 3) {
+	let mine = 0;
+	try {
+		const r = await realFetch(p.file);
+		if (!r.ok) throw new Error(p.file + ' (' + r.status + ')');
+		const chunks = [], reader = r.body.getReader();
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			chunks.push(value); mine += value.length; got += value.length;
+			$('bar').firstChild.style.width = 100 * got / total + '%';
+			$('note').textContent = 'Descargando ' + (got / 1e6).toFixed(0) + ' de ' + (total / 1e6).toFixed(0) + ' MB';
+		}
+		if (mine !== p.size) throw new Error(p.file + ' incompleto');
+		return new Blob(chunks);
+	} catch (e) {
+		got -= mine;
+		if (tries > 1) return piece(p, tries - 1);
+		throw e;
+	}
+}
+window.fetch = (what, opts) => {
+	const name = String(what && what.url || what).split('?')[0].split('/').pop();
+	if (!ready[name]) return realFetch(what, opts);
+	return ready[name].then(b => new Response(b, { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream', 'Content-Length': b.size } }));
+};
+const load = () => {
+	for (const name in PIECES)
+		ready[name] = Promise.all(PIECES[name].map(p => piece(p))).then(b =>
+			new Response(new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'))).blob());
+	Promise.all(Object.values(ready)).then(() => {
+		$('bar').style.display = 'none'; $('play').hidden = false; $('note').textContent = '';
+	}).catch(fail);
+};
+const missing = Engine.getMissingFeatures({ threads: false });
+if (!window.DecompressionStream) fail('este navegador es demasiado antiguo');
+else if (missing.length) fail('a este navegador le falta ' + missing.join(', '));
+else if (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) {
+	// sin teclado ni ratón no se puede jugar: no gastamos datos sin permiso
+	$('bar').style.display = 'none'; $('play').hidden = false; $('play').textContent = 'Descargar igualmente';
+	$('note').textContent = 'Este juego necesita teclado y ratón. Ábrelo en un ordenador.';
+	$('play').addEventListener('click', () => { $('play').hidden = true; $('play').textContent = 'Jugar'; $('bar').style.display = ''; load(); }, { once: true });
+} else load();
+$('play').addEventListener('click', () => {
+	if (!ready['index.pck']) return;
+	$('play').hidden = true; $('note').textContent = 'Levando anclas… puede tardar un poco la primera vez.';
+	setTimeout(() => new Engine(CONFIG).startGame({ canvas: $('canvas'), onExit: () => {} })
+		.then(() => { $('cover').classList.add('off'); $('canvas').focus(); }).catch(fail), 60);
+});
+addEventListener('contextmenu', e => e.preventDefault());
+$('canvas').addEventListener('webglcontextlost', () => fail('el navegador se ha quedado sin memoria gráfica. Recarga la página'));
+}
+</script>
+</body>
+</html>

@@ -36,7 +36,8 @@ const JUEGOS={
   crowns:{src:'juegos/crowns-of-eternity/index.html',sinRanking:true},
   capitalcity:{src:'juegos/capital-city/index.html',claves:['capitalcity.'],sinRanking:true},
   footballultimate:{src:'juegos/football-ultimate/index.html',claves:['football-ultimate.'],sinRanking:true},
-  eternalis:{src:'juegos/eternalis/index.html',claves:['eternalis.save'],sinRanking:true}
+  eternalis:{src:'juegos/eternalis/index.html',claves:['eternalis.save'],sinRanking:true},
+  forgottentides:{src:'juegos/forgotten-tides/index.html',claves:['forgotten-tides.'],sinRanking:true}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
