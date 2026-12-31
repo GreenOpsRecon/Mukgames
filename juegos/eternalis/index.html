@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Eternalis: Awakening</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1230;color:#fff;font:500 17px/1.45 system-ui,sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#canvas{position:fixed;inset:0;display:block;outline:none}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(20px,6vw) max(20px,6vh);background:linear-gradient(#0d123000 30%,#0d1230ee 78%),url(portada.jpg) 55% 40%/cover #0d1230;transition:opacity .5s}
+#cover.off{opacity:0;pointer-events:none}
+h1{font:700 clamp(36px,9vw,82px)/1 Georgia,serif;color:#edc773;margin:0 0 8px;letter-spacing:.02em}
+p{margin:0 0 12px;max-width:38em}
+#bar{height:6px;background:#ffffff33;border-radius:3px;max-width:520px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#7fe8ff}
+#note{margin:8px 0 0;min-height:1.4em}
+a{color:#edc773}
+button{font:700 20px system-ui;color:#121a3a;background:#edc773;border:0;border-radius:30px;padding:12px 44px;min-height:52px;max-width:520px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Juego Eternalis: Awakening"></canvas>
+<div id="cover">
+<h1>ETERNALIS</h1>
+<p>Prototipo 0.1 · RPG de acción anime 3D con expediciones idle. En el móvil, joystick y botones (mejor en horizontal); en ordenador, WASD y ratón. La descarga ronda los 100 MB.</p>
+<div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
+<button id="play" hidden>Jugar</button>
+<p id="note" aria-live="polite">Descargando el juego…</p>
+<p><small><a href="creditos.txt" target="_blank">Créditos y licencias</a></small></p>
+</div>
+<script src="index.js"></script>
+<script>
+{
+// Los archivos grandes van en trozos (el alojamiento limita el tamaño por archivo); aquí se vuelven a unir.
+const PIECES = {"index.pck": [{"file": "index-pck-15e1356a-0.bin", "size": 25165824}, {"file": "index-pck-15e1356a-1.bin", "size": 25165824}, {"file": "index-pck-15e1356a-2.bin", "size": 5839780}], "index.wasm": [{"file": "index-wasm-fc74679e-0.bin", "size": 25165824}, {"file": "index-wasm-fc74679e-1.bin", "size": 14348930}]};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 56171428, "index.wasm": 39514754}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
+const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
+let got = 0;
+const fail = e => { console.error(e); $('note').textContent = 'No se ha podido arrancar: ' + (e && e.message || e); $('cover').classList.remove('off'); };
+async function piece(p, tries = 3) {
+	let mine = 0;
+	try {
+		const r = await realFetch(p.file);
+		if (!r.ok) throw new Error(p.file + ' (' + r.status + ')');
+		const chunks = [], reader = r.body.getReader();
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			chunks.push(value); mine += value.length; got += value.length;
+			$('bar').firstChild.style.width = 100 * got / total + '%';
+			$('note').textContent = 'Descargando ' + (got / 1e6).toFixed(0) + ' de ' + (total / 1e6).toFixed(0) + ' MB';
+		}
+		if (mine !== p.size) throw new Error(p.file + ' incompleto');
+		return new Blob(chunks);
+	} catch (e) {
+		got -= mine;
+		if (tries > 1) return piece(p, tries - 1);
+		throw e;
+	}
+}
+window.fetch = (what, opts) => {
+	const name = String(what && what.url || what).split('?')[0].split('/').pop();
+	if (!ready[name]) return realFetch(what, opts);
+	return ready[name].then(b => new Response(b, { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream', 'Content-Length': b.size } }));
+};
+for (const name in PIECES)
+	ready[name] = Promise.all(PIECES[name].map(p => piece(p))).then(b => new Blob(b, { type: name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' }));
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) fail('a este navegador le falta ' + missing.join(', '));
+else Promise.all(Object.values(ready)).then(() => {
+	$('bar').style.display = 'none'; $('play').hidden = false; $('note').textContent = '';
+}).catch(fail);
+$('play').addEventListener('click', () => {
+	$('play').hidden = true; $('note').textContent = 'Preparando Etheria. La primera vez puede tardar un minuto…';
+	const el = document.documentElement;
+	if (matchMedia('(pointer:coarse)').matches && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+	// El juego avisa cuando el mundo está montado.
+	window.ETERNALIS_READY = () => { $('cover').classList.add('off'); $('canvas').focus(); };
+	setTimeout(() => new Engine(CONFIG).startGame({ canvas: $('canvas'), onExit: () => {}, onPrintError: (...a) => console.error(...a) }).catch(fail), 60);
+});
+addEventListener('contextmenu', e => e.preventDefault());
+$('canvas').addEventListener('webglcontextlost', () => fail('el navegador se ha quedado sin memoria gráfica. Recarga la página'));
+}
+</script>
+</body>
+</html>
