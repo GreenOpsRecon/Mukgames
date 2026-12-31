@@ -34,7 +34,8 @@ const JUEGOS={
   neoncoast:{src:'juegos/neon-coast/index.html',claves:['neon-coast-'],sinRanking:true},
   // Guarda la partida en archivos del navegador, no en localStorage: sin nube ni ranking
   crowns:{src:'juegos/crowns-of-eternity/index.html',sinRanking:true},
-  capitalcity:{src:'juegos/capital-city/index.html',claves:['capitalcity.'],sinRanking:true}
+  capitalcity:{src:'juegos/capital-city/index.html',claves:['capitalcity.'],sinRanking:true},
+  footballultimate:{src:'juegos/football-ultimate/index.html',claves:['football-ultimate.'],sinRanking:true}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');

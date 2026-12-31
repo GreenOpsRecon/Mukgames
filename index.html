@@ -108,7 +108,8 @@ const G=[
 {n:'Deadfall',c:'Supervivencia',i:'c/deadfall.jpg',e:'🚐',bg:'#2b2a22',u:'jugar.html?j=deadfall',d:'Supervivencia zombi 3D en una Catarroja abandonada: saquea, fabrica, construye tu base, cumple misiones y recupera vehículos. Ordenador o móvil.'},
 {n:'NEON COAST: Open World Racing',p:'62% 70%',c:'Coches',i:'c/neon-coast.jpg',e:'🌴',bg:'#c2185b',u:'jugar.html?j=neoncoast',d:'Carreras arcade 3D en mundo abierto: seis zonas, 12 coches, derrape, nitro, garaje y 22 eventos. Ordenador o móvil.'},
 {n:'Crowns of Eternity',c:'Estrategia',i:'c/crowns-of-eternity.jpg',e:'👑',bg:'#4a3213',u:'jugar.html?j=crowns',d:'Construye un reino medieval en 3D: ciudad, economía, investigación, ejércitos, batallas y conquista. Para ordenador (ratón y teclado).'},
-{n:'Capital City Tycoon',c:'Gestión',i:'c/capital-city.jpg',e:'🏗️',bg:'#0f4c5c',u:'jugar.html?j=capitalcity',d:'Construye tu ciudad en 3D: barrios, carreteras, comercios e industrias, con ingresos también mientras no juegas. Mejor en ordenador.'}];
+{n:'Capital City Tycoon',c:'Gestión',i:'c/capital-city.jpg',e:'🏗️',bg:'#0f4c5c',u:'jugar.html?j=capitalcity',d:'Construye tu ciudad en 3D: barrios, carreteras, comercios e industrias, con ingresos también mientras no juegas. Mejor en ordenador.'},
+{n:'Football Ultimate',c:'Deportes',i:'c/football-ultimate.jpg',e:'⚽',bg:'#101a3a',u:'jugar.html?j=footballultimate',d:'Fútbol 11 contra 11 en 3D: clubes propios, seis formaciones, IA y portero. Teclado, mando o táctil (móvil en horizontal). Versión inicial.'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
