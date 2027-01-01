@@ -25,7 +25,7 @@ button[hidden]{display:none}
 <canvas id="canvas" tabindex="0" aria-label="Juego Eternalis: Awakening"></canvas>
 <div id="cover">
 <h1>ETERNALIS</h1>
-<p>Prototipo 0.1 · RPG de acción anime 3D con expediciones idle. En el móvil, joystick y botones (mejor en horizontal); en ordenador, WASD y ratón. La descarga ronda los 100 MB.</p>
+<p>Versión 0.2 · RPG de acción anime 3D: historia, regiones, mazmorras y jefes. En el móvil, joystick y botones (mejor en horizontal); en ordenador, WASD y ratón. La descarga ronda los 90 MB.</p>
 <div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
 <button id="play" hidden>Jugar</button>
 <p id="note" aria-live="polite">Descargando el juego…</p>
@@ -35,8 +35,8 @@ button[hidden]{display:none}
 <script>
 {
 // Los archivos grandes van en trozos (el alojamiento limita el tamaño por archivo); aquí se vuelven a unir.
-const PIECES = {"index.pck": [{"file": "index-pck-15e1356a-0.bin", "size": 25165824}, {"file": "index-pck-15e1356a-1.bin", "size": 25165824}, {"file": "index-pck-15e1356a-2.bin", "size": 5839780}], "index.wasm": [{"file": "index-wasm-fc74679e-0.bin", "size": 25165824}, {"file": "index-wasm-fc74679e-1.bin", "size": 14348930}]};
-const CONFIG = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 56171428, "index.wasm": 39514754}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+const PIECES = {"index.pck": [{"file": "index-pck-ac56a1d0-0.bin", "size": 25165824}, {"file": "index-pck-ac56a1d0-1.bin", "size": 21552188}], "index.wasm": [{"file": "index-wasm-fc74679e-0.bin", "size": 25165824}, {"file": "index-wasm-fc74679e-1.bin", "size": 14348930}]};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 46718012, "index.wasm": 39514754}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
 const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
 const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
 let got = 0;

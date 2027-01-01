@@ -10,6 +10,10 @@ Licencias comprobadas el 31-12-2026 en el archivo, en su metadato o en la págin
 | Stylized Nature MegaKit (árboles, rocas, hierba, flores) | Quaternius | https://opengameart.org/content/stylized-nature-megakit | CC0 | Selección de modelos; follaje con shader de viento propio. |
 | Character Pack: Skeletons 1.0 | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 | Guerrero + hoja y escudo; escala; destellos. |
 | Dungeon Remastered 1.0 (muros, pilares, cofres, puente) | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 | Selección y composición de ruinas y puente. |
+| Skeletons 1.0 — Mage, Minion y Rogue | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 | Enemigos y jefes; animaciones recortadas (`tools/slim_glb.py`), tintes. |
+| Character Pack: Adventurers 1.0 — Knight, Mage, Rogue Hooded, Barbarian | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | CC0 | Caballeros enemigos y personajes de la historia; tintes. |
+| Animated Monster Pack — Slime, Bat, Dragon | Quaternius | https://opengameart.org/content/lowpoly-animated-monsters | CC0 | Enemigos y jefes; escala y tintes. |
+| Iconos de poción, mapa, diario y mochila | Propios | — | — | Dibujados para el juego. |
 | Leafy Grass | Charlotte Baglioni (Poly Haven) | https://polyhaven.com/a/leafy_grass | CC0 | 1K; recoloreada por shader. |
 | Rock Face | Greg Zaal, Dario Barresi | https://polyhaven.com/a/rock_face | CC0 | 1K; proyección en pendientes. |
 | Brown Mud Leaves 01 | Rob Tuytel | https://polyhaven.com/a/brown_mud_leaves_01 | CC0 | 1K. |
@@ -2634,6 +2638,62 @@ SOFTWARE.
 
 	Follow on Twitter for updates:
 	http://twitter.com/KayLousberg
+
+===== LICENSE_KayKit_Adventurers.txt =====
+
+
+	KayKit : Adventurers Character Pack (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 13/03/2023 09:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by using a brand resource provided in this pack or by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory)
+
+			------------------------------
+
+    This asset pack is here thanks to all the wonderful people who support KayKit on Patreon and those who buy our EXTRA or SOURCE packs on itch.io.
+
+	And a big, special thank you to my Super Supporters:
+
+	- Brian McBarron
+	- Silva
+
+
+
+			------------------------------
+
+
+	Patreon:  http://patreon.com/kaylousberg
+
+	Follow on Twitter for updates:
+	http://twitter.com/KayLousberg
+
+===== LICENSE_Quaternius_Monsters.txt =====
+
+------------------------------------------------------
+Animated Monsters by Quaternius
+Consider supporting me on Patreon, even $1 helps me a lot!
+
+https://www.patreon.com/quaternius
+-------------------------------------------------------
+
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+-------------------------------------------------------
+If you want to credit me just say:
+Animated Monsters by Quaternius
+https://www.patreon.com/quaternius
+
 
 ===== Nunito_OFL.txt =====
 
