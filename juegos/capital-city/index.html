@@ -33,8 +33,8 @@ button[hidden]{display:none}
 <script>
 {
 // Los archivos grandes van en trozos (el alojamiento limita el tamaño por archivo); aquí se vuelven a unir.
-const PIECES = {"index.pck": [{"file": "index-pck-49ecb3d6-0.bin", "size": 25165824}, {"file": "index-pck-49ecb3d6-1.bin", "size": 21429444}], "index.wasm": [{"file": "index-wasm-6100ce42-0.bin", "size": 25165824}, {"file": "index-wasm-6100ce42-1.bin", "size": 12868456}]};
-const CONFIG = {"args": [], "canvasResizePolicy": 2, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 46595268, "index.wasm": 38034280}, "focusCanvas": true, "gdextensionLibs": []};
+const PIECES = {"index.pck": [{"file": "index-pck-1cf8d691-0.bin", "size": 25165824}, {"file": "index-pck-1cf8d691-1.bin", "size": 25165824}, {"file": "index-pck-1cf8d691-2.bin", "size": 342866}], "index.wasm": [{"file": "index-wasm-8b312844-0.bin", "size": 9237412}]};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 54779744, "index.wasm": 38034280}, "focusCanvas": true, "gdextensionLibs": []};
 const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
 const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
 let got = 0;
@@ -66,10 +66,11 @@ window.fetch = (what, opts) => {
 	return ready[name].then(b => new Response(b, { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream', 'Content-Length': b.size } }));
 };
 const missing = Engine.getMissingFeatures({ threads: false });
+if (!window.DecompressionStream) missing.push('DecompressionStream (actualiza el navegador)');
 if (missing.length) fail('a este navegador le falta ' + missing.join(', '));
 else {
 	for (const name in PIECES)
-		ready[name] = Promise.all(PIECES[name].map(p => piece(p))).then(b => new Blob(b, { type: name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' }));
+		ready[name] = Promise.all(PIECES[name].map(p => piece(p))).then(b => new Response(new Blob(b).stream().pipeThrough(new DecompressionStream('gzip'))).blob());
 	Promise.all(Object.values(ready)).then(() => {
 		$('bar').style.display = 'none'; $('play').hidden = false; $('note').textContent = '';
 	}).catch(fail);
