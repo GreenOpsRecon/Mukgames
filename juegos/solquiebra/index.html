@@ -23,7 +23,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
   const msg = document.getElementById('msg'), fill = document.getElementById('fill');
   const canvas = document.getElementById('canvas');
   // The engine and data ship gzip-compressed; unpack them when the engine asks.
-  const packed = { 'index.wasm': ['https://raw.githubusercontent.com/GreenOpsRecon/Mukgames/19da059ffabeae7106cf01483e5fe86c8f458d70/engine.bin', 'application/wasm'], 'index.pck': ['https://raw.githubusercontent.com/GreenOpsRecon/Mukgames/19da059ffabeae7106cf01483e5fe86c8f458d70/game.bin', 'application/octet-stream'] };
+  const packed = { 'index.wasm': ['https://raw.githubusercontent.com/GreenOpsRecon/Mukgames/0e2c0bfac005479f987ebafdc791d926f9a8c3b3/engine.bin', 'application/wasm'], 'index.pck': ['https://raw.githubusercontent.com/GreenOpsRecon/Mukgames/0e2c0bfac005479f987ebafdc791d926f9a8c3b3/game.bin', 'application/octet-stream'] };
   const nativeFetch = window.fetch.bind(window);
   window.fetch = async function (url, options) {
     const name = String(url && url.url || url).split('?')[0].split('/').pop();
@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
     msg.textContent = 'No se ha podido iniciar el juego en este navegador: ' + (err && err.message || err);
   }
   if (!window.DecompressionStream || typeof Engine === 'undefined') { fail(new Error('navegador no compatible')); return; }
-  const config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 17607200, "index.wasm": 39514754}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+  const config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 21758000, "index.wasm": 39514754}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
   config.canvas = canvas;
   config.canvasResizePolicy = 2;
   config.persistentDrops = false;
