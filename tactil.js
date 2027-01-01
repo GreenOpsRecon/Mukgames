@@ -72,9 +72,10 @@ if(juego==='tides'){
   boton('BLOQ.',R(100,14),()=>clic(2,true),()=>clic(2,false));
   bt('SALTO','Space',R(104,74));bt('ESQUIVA','ControlLeft',R(46,104));bt('CORRER','ShiftLeft',R(164,30));
   bt('USAR','KeyE',R(162,90));bt('BARCO','KeyF',R(104,134));bt('RON','KeyH',R(46,164));
-  bt('ANCLA','KeyX',R(162,148),'ch');bt('ARREG.','KeyR',R(212,110),'ch');bt('CAMP.','KeyK',R(216,60),'ch');
+  bt('ANCLA','KeyX',R(162,148),'ch');bt('ARREG.','KeyR',R(212,110),'ch');bt('FIJAR','KeyT',R(216,60),'ch');
+  bt('GOLPE','KeyC',R(4,112),'ch');bt('PIST.','KeyG',R(4,164),'ch');bt('MAREA','KeyV',R(218,10),'ch');bt('BALA','KeyB',R(212,160),'ch');
   bt('II','Escape',{left:'8px',top:'44px'},'ch esc');bt('☰','Tab',{left:'54px',top:'44px'},'ch');
-  bt('MAPA','KeyM',{left:'100px',top:'44px'},'ch');bt('MIS.','KeyJ',{left:'146px',top:'44px'},'ch');
+  bt('MAPA','KeyM',{left:'100px',top:'44px'},'ch');bt('MIS.','KeyL',{left:'146px',top:'44px'},'ch');
 }else if(juego==='solquiebra'){
   // El juego apunta hacia el ratón: se coloca alrededor del personaje (centro de la pantalla) según hacia dónde se empuja
   let dx=0,dy=1;

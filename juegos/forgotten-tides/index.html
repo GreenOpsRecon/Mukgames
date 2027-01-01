@@ -27,7 +27,7 @@ a{color:#8fe6da}
 <div id="cover">
 <h1>Legends of the Forgotten Tides</h1>
 <p>Aventura pirata 3D en mundo abierto: navega, explora islas, recluta tripulación y busca el Corazón de la Marea.</p>
-<p><small>En móvil, en horizontal y con botones táctiles. En ordenador: WASD mover · E interactuar · F desembarcar · clic atacar o disparar · Tab menú · M mapa · Esc suelta el ratón. <a href="CREDITOS.txt" target="_blank">Créditos</a></small></p>
+<p><small>En móvil, en horizontal y con botones táctiles. En ordenador: WASD mover · E interactuar · F desembarcar · clic atacar o disparar · C golpe fuerte · G pistola · V Golpe de Marea · Tab menú · M mapa · Esc suelta el ratón. <a href="CREDITOS.txt" target="_blank">Créditos</a></small></p>
 <div id="bar" role="progressbar" aria-label="Descarga"><i></i></div>
 <button id="play" hidden>Jugar</button>
 <p id="note" aria-live="polite">Descargando el juego…</p>
@@ -36,8 +36,8 @@ a{color:#8fe6da}
 <script>
 {
 // Los archivos grandes van en trozos; aquí se vuelven a unir.
-const PIECES = {"index.pck": [{"file": "index-pck-350ad8d8-0.bin", "size": 25165824}, {"file": "index-pck-1576c6c2-1.bin", "size": 23874008}], "index.wasm": [{"file": "index-wasm-e06c0d78-0.bin", "size": 9387768}]};
-const CONFIG = {"args": [], "canvasResizePolicy": 2, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 50986048, "index.wasm": 43699190}, "focusCanvas": true, "gdextensionLibs": []};
+const PIECES = {"index.pck": [{"file": "index-pck-9e512c18-0.bin", "size": 25165824}, {"file": "index-pck-38ae3fc4-1.bin", "size": 23963271}], "index.wasm": [{"file": "index-wasm-e06c0d78-0.bin", "size": 9387768}]};
+const CONFIG = {"args": [], "canvasResizePolicy": 2, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 51077760, "index.wasm": 43699190}, "focusCanvas": true, "gdextensionLibs": []};
 const $ = id => document.getElementById(id), realFetch = window.fetch.bind(window), ready = {};
 const total = Object.values(PIECES).flat().reduce((a, p) => a + p.size, 0);
 let got = 0;
