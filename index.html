@@ -111,7 +111,8 @@ const G=[
 {n:'Capital City Tycoon',c:'Gestión',i:'c/capital-city.jpg',e:'🏗️',bg:'#0f4c5c',u:'jugar.html?j=capitalcity',d:'Construye tu ciudad en 3D: barrios, carreteras, comercios e industrias, con ingresos también mientras no juegas. Mejor en ordenador.'},
 {n:'Football Ultimate',c:'Deportes',i:'c/football-ultimate.jpg',e:'⚽',bg:'#101a3a',u:'jugar.html?j=footballultimate',d:'Fútbol 11 contra 11 en 3D: clubes propios, seis formaciones, IA y portero. Teclado, mando o táctil (móvil en horizontal). Versión inicial.'},
 {n:'Eternalis: Awakening',p:'58% 50%',c:'RPG',i:'c/eternalis.jpg',e:'❄️',bg:'#1b2a6b',u:'jugar.html?j=eternalis',d:'RPG de acción anime en 3D: explora Etheria, combate en tiempo real y envía expediciones que avanzan sin ti. Prototipo, unos 100 MB. Ordenador o móvil.'},
-{n:'Legends of the Forgotten Tides',c:'Aventura',i:'c/forgotten-tides.jpg',e:'🏴‍☠️',bg:'#0b4f63',u:'jugar.html?j=forgottentides',d:'Aventura pirata 3D en mundo abierto: navega, explora islas, recluta tripulación, combate y busca tesoros. Ordenador o móvil (en horizontal).'}];
+{n:'Legends of the Forgotten Tides',c:'Aventura',i:'c/forgotten-tides.jpg',e:'🏴‍☠️',bg:'#0b4f63',u:'jugar.html?j=forgottentides',d:'Aventura pirata 3D en mundo abierto: navega, explora islas, recluta tripulación, combate y busca tesoros. Ordenador o móvil (en horizontal).'},
+{n:'Un Billón de Perlas',c:'Gestión',i:'c/perlas.jpg',e:'🦪',bg:'#0b5f85',u:'jugar.html?j=perlas',d:'Incremental en 3D y primera persona bajo el mar: recoge perlas a mano, compra cubo, herramientas y máquinas, y llega al billón. Ordenador o móvil.'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

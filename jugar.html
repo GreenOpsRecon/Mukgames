@@ -37,7 +37,9 @@ const JUEGOS={
   capitalcity:{src:'juegos/capital-city/index.html',claves:['capitalcity.']},
   footballultimate:{src:'juegos/football-ultimate/index.html',claves:['football-ultimate.']},
   eternalis:{src:'juegos/eternalis/index.html',claves:['eternalis.save']},
-  forgottentides:{src:'juegos/forgotten-tides/index.html',claves:['forgotten-tides.']}
+  forgottentides:{src:'juegos/forgotten-tides/index.html',claves:['forgotten-tides.']},
+  // Sin ranking: el Worker no calcula puntos de este juego todavía. La clave -gfx es un ajuste del dispositivo
+  perlas:{src:'juegos/perlas/index.html',claves:['perlas3d-v1'],excluir:['perlas3d-v1-gfx'],sinRanking:true}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Un Billón de Perlas</title>
+<meta name="claude:search" content="Un Billón de Perlas es un juego incremental en 3D y primera persona, en español, ambientado en el fondo del mar. Se recogen perlas a mano, luego con cubo, herramientas, cañón y vehículos, con cangrejos y máquinas que automatizan, hasta reunir un billón. Similar a los juegos de cosechar millones de zanahorias.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="assets/icons/oyster.webp">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Fondo marino en 3D"></canvas>
+<div id="flash"></div>
+<header id="top">
+  <div class="counter"><img src="assets/icons/oyster.webp" alt=""><span id="count">0</span></div>
+  <div class="bar"><i id="barFill"></i><span id="barText"></span></div>
+  <div id="goal"></div>
+  <div id="frenzy" hidden></div>
+</header>
+<div id="left">
+  <div class="chip"><img src="assets/icons/money_bag.webp" alt=""><div><small>Cofre (para gastar)</small><b id="bank">0</b></div></div>
+  <div id="rate"></div>
+  <div id="zone"></div>
+</div>
+<button id="openShop"><img src="assets/icons/hammer.webp" alt="">Tienda <kbd>E</kbd></button>
+<div id="ring"></div>
+<div id="gain"></div>
+<div id="markers">
+  <div class="marker" id="toChest" hidden><i></i><span></span></div>
+  <div class="marker gold" id="toGold" hidden><i></i><span></span></div>
+</div>
+<div id="bottom">
+  <div id="toolName"></div>
+  <div id="hotbar"></div>
+  <div id="bagBox"><i id="bagFill"></i><span id="bagText"></span></div>
+</div>
+<button id="act">Recoger</button>
+<div id="joy" hidden><i></i></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="shop" hidden>
+  <div class="panel" role="dialog" aria-label="Tienda">
+    <div class="shopHead"><h2>Tienda del arrecife</h2><span class="price"><img src="assets/icons/oyster.webp" alt=""><span id="shopBank">0</span></span><button id="closeShop" aria-label="Cerrar">✕</button></div>
+    <nav id="shopTabs">
+      <button data-tab="tools"><img src="assets/icons/hook.webp" alt="">Herramientas</button>
+      <button data-tab="gear"><img src="assets/icons/diving_mask.webp" alt="">Equipo</button>
+      <button data-tab="helpers"><img src="assets/icons/crab.webp" alt="">Ayudantes</button>
+      <button data-tab="zones"><img src="assets/icons/compass.webp" alt="">Zonas</button>
+      <button data-tab="ach"><img src="assets/icons/trophy.webp" alt="">Logros</button>
+      <button data-tab="options"><img src="assets/icons/gear.webp" alt="">Ajustes</button>
+    </nav>
+    <div id="shopBody"></div>
+  </div>
+</div>
+<div id="modal" hidden><div class="dialog" role="dialog" aria-modal="true"><div id="modalBody"></div><div id="modalBtns"></div></div></div>
+<div id="loading"><img src="assets/icons/oyster.webp" alt=""><h1>Un Billón de Perlas</h1><div class="bar"><i id="loadFill"></i></div><p id="loadText">Llenando el océano…</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
