@@ -112,7 +112,8 @@ const G=[
 {n:'Football Ultimate',c:'Deportes',i:'c/football-ultimate.jpg',e:'⚽',bg:'#101a3a',u:'jugar.html?j=footballultimate',d:'Fútbol 11 contra 11 en 3D: clubes propios, seis formaciones, IA y portero. Teclado, mando o táctil (móvil en horizontal). Versión inicial.'},
 {n:'Eternalis: Awakening',p:'58% 50%',c:'RPG',i:'c/eternalis.jpg',e:'❄️',bg:'#1b2a6b',u:'jugar.html?j=eternalis',d:'RPG de acción anime en 3D: explora Etheria, combate en tiempo real y envía expediciones que avanzan sin ti. Prototipo, unos 100 MB. Ordenador o móvil.'},
 {n:'Legends of the Forgotten Tides',c:'Aventura',i:'c/forgotten-tides.jpg',e:'🏴‍☠️',bg:'#0b4f63',u:'jugar.html?j=forgottentides',d:'Aventura pirata 3D en mundo abierto: navega, explora islas, recluta tripulación, combate y busca tesoros. Ordenador o móvil (en horizontal).'},
-{n:'Un Billón de Perlas',c:'Gestión',i:'c/perlas.jpg',e:'🦪',bg:'#0b5f85',u:'jugar.html?j=perlas',d:'Incremental en 3D y primera persona bajo el mar: recoge perlas a mano, compra cubo, herramientas y máquinas, y llega al billón. Ordenador o móvil.'}];
+{n:'Un Billón de Perlas',c:'Gestión',i:'c/perlas.jpg',e:'🦪',bg:'#0b5f85',u:'jugar.html?j=perlas',d:'Incremental en 3D y primera persona bajo el mar: recoge perlas a mano, compra cubo, herramientas y máquinas, y llega al billón. Ordenador o móvil.'},
+{n:'SOLQUIEBRA',c:'Acción',i:'c/solquiebra.jpg',e:'🌘',bg:'#2a1450',u:'jugar.html?j=solquiebra',d:'Acción roguelike de mitología oscura en 3D: recorre un bosque maldito con espada creciente o lanza, reúne bendiciones y enfrenta al Ciervo Sepulcral. Para ordenador (teclado y ratón o mando).'}];
 const $=id=>document.getElementById(id),grid=$('grid'),nav=$('nav'),q=$('q'),stage=$('stage');
 const lee=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

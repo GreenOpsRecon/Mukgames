@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLQUIEBRA</title>
+<style>
+html,body{margin:0;height:100%;background:#07050d;overflow:hidden;color:#e9e4f5;font:16px Georgia,serif}
+canvas{display:block;width:100%;height:100%;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:#07050d;text-align:center;padding:24px}
+#load h1{margin:0;font-weight:400;letter-spacing:.35em;color:#f0c66c;font-size:clamp(28px,8vw,56px)}
+#bar{width:min(320px,70vw);height:6px;border:1px solid #6d5630;border-radius:4px;overflow:hidden}
+#fill{height:100%;width:0;background:#f0c66c}
+#msg{max-width:46ch;color:#a79fc0}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="load"><h1>SOLQUIEBRA</h1><div id="bar"><div id="fill"></div></div><div id="msg">Despertando…</div></div>
+<script src="index.js"></script>
+<script>
+(function () {
+  const msg = document.getElementById('msg'), fill = document.getElementById('fill');
+  const canvas = document.getElementById('canvas');
+  // The engine and data ship gzip-compressed; unpack them when the engine asks.
+  const packed = { 'index.wasm': ['https://raw.githubusercontent.com/GreenOpsRecon/Mukgames/19da059ffabeae7106cf01483e5fe86c8f458d70/engine.bin', 'application/wasm'], 'index.pck': ['https://raw.githubusercontent.com/GreenOpsRecon/Mukgames/19da059ffabeae7106cf01483e5fe86c8f458d70/game.bin', 'application/octet-stream'] };
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = async function (url, options) {
+    const name = String(url && url.url || url).split('?')[0].split('/').pop();
+    if (!packed[name]) return nativeFetch(url, options);
+    const res = await nativeFetch(packed[name][0], options);
+    if (!res.ok) throw new Error('No se pudo descargar ' + name);
+    const buf = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    return new Response(buf, { headers: { 'Content-Type': packed[name][1] } });
+  };
+  function fail(err) {
+    console.error(err);
+    msg.textContent = 'No se ha podido iniciar el juego en este navegador: ' + (err && err.message || err);
+  }
+  if (!window.DecompressionStream || typeof Engine === 'undefined') { fail(new Error('navegador no compatible')); return; }
+  const config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 17607200, "index.wasm": 39514754}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+  config.canvas = canvas;
+  config.canvasResizePolicy = 2;
+  config.persistentDrops = false;
+  config.onProgress = (cur, total) => {
+    if (total > 0) { fill.style.width = Math.min(100, cur / total * 100) + '%'; }
+  };
+  new Engine(config).startGame().then(() => {
+    document.getElementById('load').remove();
+    canvas.focus();
+  }).catch(fail);
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+})();
+</script>
+</body>
+</html>
