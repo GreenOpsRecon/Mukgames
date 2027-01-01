@@ -38,15 +38,15 @@ const JUEGOS={
   footballultimate:{src:'juegos/football-ultimate/index.html',claves:['football-ultimate.']},
   eternalis:{src:'juegos/eternalis/index.html',claves:['eternalis.save']},
   forgottentides:{src:'juegos/forgotten-tides/index.html',claves:['forgotten-tides.']},
-  // Sin ranking: el Worker no calcula puntos de este juego todavía. La clave -gfx es un ajuste del dispositivo
-  perlas:{src:'juegos/perlas/index.html',claves:['perlas3d-v1'],excluir:['perlas3d-v1-gfx'],sinRanking:true},
-  // La partida vive en el navegador (IndexedDB de Godot): sin copia en la nube ni ranking
-  solquiebra:{src:'juegos/solquiebra/index.html',sinRanking:true}
+  // La clave -gfx es un ajuste del dispositivo
+  perlas:{src:'juegos/perlas/index.html',claves:['perlas3d-v1'],excluir:['perlas3d-v1-gfx']},
+  // La partida vive en el navegador (IndexedDB de Godot), sin copia en la nube: solo sube la puntuación
+  solquiebra:{src:'juegos/solquiebra/index.html',claves:['solquiebra.ranking']}
 };
 document.getElementById('juego').addEventListener('load',function(){try{this.contentWindow.focus()}catch(e){}});
 const id=new URLSearchParams(location.search).get('j'),g=JUEGOS[id],f=document.getElementById('juego');
 if(!g)location.replace('./');else{
-  if(id==='crowns')MKCrowns();
+  if(id==='crowns')MKCrowns();if(id==='solquiebra')MKSolquiebra();
   MKCuenta.boton(document.getElementById('cta'));
   document.getElementById('rk').href='rankings.html?j='+id;
   if(g.sinRanking)document.getElementById('rk').style.display='none';

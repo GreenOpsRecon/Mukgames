@@ -1,4 +1,4 @@
-// Crowns of Eternity guarda en IndexedDB (archivo binario de Godot). Aquí se leen las partidas guardadas para el ranking.
+// Crowns y SOLQUIEBRA guardan en IndexedDB (archivos de Godot). Aquí se leen para el ranking.
 function MKLeerGodot(bytes){
   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),txt=new TextDecoder();let p=4; // 4 bytes: tamaño
   const u32=()=>{const x=v.getUint32(p,true);p+=4;return x};
@@ -28,7 +28,7 @@ function MKResumenCrowns(s){
     poblacion:s.citizens?.length??Object.keys(s.citizens||{}).length,dia:Math.floor(s.day)||0};
 }
 // Solo cuenta lo guardado durante esta visita, para no apuntar a una cuenta la partida de otra persona
-function MKCrowns(){
+function MKArchivo(patron,clave,resumen){
   const desde=Date.now();let visto=0;
   const mirar=()=>{const r=indexedDB.open('/userfs');
     r.onupgradeneeded=()=>r.transaction.abort(); // aún no existe: la crea el juego
@@ -37,13 +37,15 @@ function MKCrowns(){
       try{const c=db.transaction('FILE_DATA').objectStore('FILE_DATA').openCursor();
         c.onsuccess=()=>{const x=c.result;if(!x)return db.close();
           const t=+x.value.timestamp;
-          if(/Crowns of Eternity\/(autosave|partida\d)\.dat$/.test(x.key)&&t>=desde&&t>visto)try{
-            const s=MKLeerGodot(x.value.contents);
-            if(s&&s.regions){visto=t;localStorage.setItem('crowns.ranking',JSON.stringify(MKResumenCrowns(s)))}
-          }catch(e){console.warn('Crowns:',e.message)}
+          if(patron.test(x.key)&&t>=desde&&t>visto)try{
+            const v=resumen(x.value.contents);
+            if(v){visto=t;localStorage.setItem(clave,JSON.stringify(v))}
+          }catch(e){console.warn(clave,e.message)}
           x.continue()};
       }catch(e){db.close()}
     };
   };
   setInterval(mirar,8000);addEventListener('visibilitychange',mirar);
 }
+const MKCrowns=()=>MKArchivo(/Crowns of Eternity\/(autosave|partida\d)\.dat$/,'crowns.ranking',b=>{const s=MKLeerGodot(b);return s&&s.regions&&MKResumenCrowns(s)});
+const MKSolquiebra=()=>MKArchivo(/\/solquiebra_save\.json$/,'solquiebra.ranking',b=>{const s=JSON.parse(new TextDecoder().decode(b));return{sala:s.best_room||0,victorias:s.wins||0,bajas:s.kills||0}});
