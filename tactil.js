@@ -34,7 +34,9 @@ css.textContent=`body{touch-action:none;-webkit-user-select:none;user-select:non
 #tc .joy i{position:absolute;left:31px;top:31px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.6)}
 #tc .mira{left:42%;right:0;top:0;bottom:0}
 #tc.orden .mira{left:0;background:rgba(255,215,106,.08)}
-#tc.menu>:not(.esc){display:none}`;
+#tc.menu>:not(.esc){display:none}
+#tc .gira{display:none;left:0;right:0;top:64px;text-align:center;color:#fff;font:700 14px system-ui;text-shadow:0 1px 4px #000;pointer-events:none}
+@media (orientation:portrait){#tc .gira{display:block}}`;
 d.head.appendChild(css);
 const raiz=d.createElement('div');raiz.id='tc';d.body.appendChild(raiz);
 const crea=(cls,txt)=>{const e=d.createElement('div');e.className=cls;e.textContent=txt||'';raiz.appendChild(e);return e};
@@ -73,6 +75,25 @@ if(juego==='tides'){
   bt('ANCLA','KeyX',R(162,148),'ch');bt('ARREG.','KeyR',R(212,110),'ch');bt('CAMP.','KeyK',R(216,60),'ch');
   bt('II','Escape',{left:'8px',top:'44px'},'ch esc');bt('☰','Tab',{left:'54px',top:'44px'},'ch');
   bt('MAPA','KeyM',{left:'100px',top:'44px'},'ch');bt('MIS.','KeyJ',{left:'146px',top:'44px'},'ch');
+}else if(juego==='solquiebra'){
+  // El juego apunta hacia el ratón: se coloca alrededor del personaje (centro de la pantalla) según hacia dónde se empuja
+  let dx=0,dy=1;
+  const apunta=()=>{const r=c.getBoundingClientRect(),m=Math.min(r.width,r.height)*.25;raton('mousemove',r.left+r.width/2+dx*m,r.top+r.height/2+dy*m*.8)};
+  const dirige=(x,y)=>{const m=Math.hypot(x,y);if(m>10){dx=x/m;dy=y/m;apunta()}};
+  joystick();
+  const j=raiz.querySelector('.joy');
+  const sigue=e=>{if(!j.hasPointerCapture(e.pointerId))return;const r=j.getBoundingClientRect();dirige(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)};
+  j.addEventListener('pointerdown',sigue);j.addEventListener('pointermove',sigue);
+  // Arrastrar el dedo desde ATACAR o ESPECIAL apunta sin moverse
+  const arma=(txt,code,pos)=>{let x=0,y=0;const b=boton(txt,pos,()=>{apunta();tecla(code,true)},()=>tecla(code,false));
+    b.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY});
+    b.addEventListener('pointermove',e=>{if(b.hasPointerCapture(e.pointerId))dirige(e.clientX-x,e.clientY-y)});return b};
+  const a=arma('ATACAR','KeyJ',R(14,62));Object.assign(a.style,{width:'72px',height:'72px'});
+  arma('ESPECIAL','KeyK',R(96,56)).style.fontSize='9px';
+  bt('ESQUIVA','Space',R(94,114));bt('ORBE','KeyQ',R(28,144));
+  bt('DEFIN.','KeyR',R(152,80));bt('USAR','KeyE',R(150,138));
+  bt('II','Escape',{left:'8px',top:'8px'},'ch esc');
+  const gira=crea('gira');gira.textContent='Gira el móvil para jugar en horizontal';
 }else{
   // Crowns: los toques sobre el juego ya funcionan como clic; aquí van la cámara y los atajos
   joystick();
@@ -93,8 +114,11 @@ if(juego==='tides'){
 
 // Se muestran cuando el juego ya ha arrancado
 const tapa=d.getElementById('cover');
+// En la portada de SOLQUIEBRA no salen hasta el primer toque (el de «Despertar»)
+let empezado=juego!=='solquiebra';
+if(!empezado)c.addEventListener('pointerup',()=>setTimeout(()=>{if(!d.getElementById('load'))empezado=true},600));
 setInterval(()=>{
-  const on=tapa.classList.contains('off');raiz.classList.toggle('on',on);
+  const on=tapa?tapa.classList.contains('off'):empezado&&!d.getElementById('load');raiz.classList.toggle('on',on);
   if(juego==='tides'){const menu=!preso;if(menu&&!raiz.classList.contains('menu'))pulsadas.forEach(f=>f());raiz.classList.toggle('menu',menu)}
 },200);
 addEventListener('blur',()=>pulsadas.forEach(f=>f()));
